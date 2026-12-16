@@ -1,0 +1,32 @@
+Cor-sys Licensing Agreement
+North Atlantic Winter Pack
+Copyright (c) 2026 Cor-sys
+
+This pack is free. You may use it in your own projects, including commercial ones.
+
+YOU MAY
+  - Use the models, textures and other files in this pack ("the Assets") in any number of
+    personal or commercial projects: games, apps, films, animations, renders, prints, VR/AR, etc.
+  - Modify the Assets in any way (re-texture, cut up, combine with other work).
+  - Sell or give away the finished projects you make with them.
+  - Include the Assets in your project's source files (for example a game's repository, open
+    source or not), as long as they are there as part of that project and not offered as assets.
+
+YOU MAY NOT
+  - Sell, re-sell, share, upload or give away the Assets themselves, original or modified, on
+    their own or as part of any asset pack, kit, template, library or marketplace listing, paid
+    or free. (Point people to the official download page instead:
+    https://cor-sys.itch.io/north-atlantic-winter)
+  - Claim the Assets as your own creation, or register them as your own (e.g. as an NFT or in a
+    content-ID system).
+
+CREDIT
+  Not required, but appreciated: "North Atlantic Winter Pack by Cor-sys"
+  with a link to https://cor-sys.itch.io/north-atlantic-winter
+
+NO WARRANTY
+  The Assets are provided "as is", without warranty of any kind. The author is not liable for
+  any claim, damage or other liability arising from their use.
+
+Questions, or want to use the Assets in a way not covered here? Contact Cor-sys on the
+pack's page: https://cor-sys.itch.io/north-atlantic-winter

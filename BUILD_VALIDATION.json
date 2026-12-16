@@ -1,0 +1,31 @@
+{
+  "project": "Operation Christmas",
+  "original_source_files_received": 32,
+  "original_source_files_preserved_verbatim_except": [
+    "src/scene/ChristmasScene.tsx",
+    "src/world/TerrainAndLake.tsx"
+  ],
+  "new_source_files": [
+    "src/world/ChristmasWorld.tsx (optional standalone reference scene, not wired)",
+    "src/world/WinterAssetLandmarks.tsx (integrated cabin clearing)"
+  ],
+  "original_public_files_preserved": 2,
+  "glb_models_included": 128,
+  "world_component_asset_references_resolved": 23,
+  "tree_asset_paths": [
+    "public/world/north-atlantic/GLB/Low/SM_Spruce_L_Realistic_Low.glb",
+    "public/world/north-atlantic/GLB/Low/SM_Spruce_M_Realistic_Low.glb"
+  ],
+  "cabin_landmark_asset_paths": [
+    "public/world/north-atlantic/GLB/Low/SM_Cabin_Assembled_Realistic_Low.glb",
+    "public/world/north-atlantic/GLB/Low/SM_LeanTo_Assembled_Realistic_Low.glb",
+    "public/world/north-atlantic/GLB/Low/SM_Campfire_Assembled_Realistic_Low.glb"
+  ],
+  "build_test": "Not run: node_modules are not present in this environment. Run npm install, then npm run build.",
+  "notes": [
+    "Existing quest locations, collision logic, playable zones, character systems, memories, and romantic interactions were not intentionally changed.",
+    "The optional ChristmasWorld reference scene uses different standalone map coordinates and is not connected to the running scene.",
+    "The North Atlantic Low/Mid variants and all individual GLBs are included; North Atlantic GLBs embed their textures.",
+    "No .env, node_modules, dist, or uploaded RAR files are included."
+  ]
+}

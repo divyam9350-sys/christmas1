@@ -1,0 +1,2079 @@
+[
+  {
+    "path": "public/world/props/melting-snowman.glb",
+    "size_bytes": 1377788,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.895,
+      1.787,
+      1.705
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/props/christmas-fruitcake.glb",
+    "size_bytes": 1767016,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.897,
+      1.252,
+      1.898
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/props/christmas-bell-pair.glb",
+    "size_bytes": 1912556,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.338,
+      1.895,
+      0.927
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/props/christmas-fireplace.glb",
+    "size_bytes": 1975104,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.873,
+      1.415,
+      1.604
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/props/blue-christmas-ornament.glb",
+    "size_bytes": 1341800,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.008,
+      1.9,
+      1.011
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/props/christmas-tree-star-topper.glb",
+    "size_bytes": 1246588,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.661,
+      1.908,
+      0.349
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/props/advent-candle-wreath.glb",
+    "size_bytes": 2443104,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.829,
+      0.942,
+      1.84
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/buildings/historic-timber-log-cabin.glb",
+    "size_bytes": 1389652,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.9,
+      1.575,
+      1.877
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/buildings/wooden-log-cabin.glb",
+    "size_bytes": 2880144,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.93,
+      1.586,
+      1.665
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/buildings/winter-palace.glb",
+    "size_bytes": 3292636,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.891,
+      0.798,
+      1.206
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/buildings/abandoned-cabin.glb",
+    "size_bytes": 4015996,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.641,
+      1.396,
+      1.904
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/buildings/ice-cream-shop.glb",
+    "size_bytes": 1662508,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.918,
+      1.893,
+      1.48
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/vegetation/frozen-pine-branch.glb",
+    "size_bytes": 4396888,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.227,
+      1.899,
+      1.13
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/vegetation/christmas-tree-branch.glb",
+    "size_bytes": 2243912,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.111,
+      1.877,
+      1.108
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/vegetation/frosted-pine-cone.glb",
+    "size_bytes": 1943092,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.421,
+      1.871,
+      1.416
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Fireplace_Crane_Realistic_Low.glb",
+    "size_bytes": 50556,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.688,
+      0.66,
+      0.055
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_SnowTile_Rolling_Realistic_Low.glb",
+    "size_bytes": 49228,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.476,
+      4
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_LeanTo_Wood_Realistic_Low.glb",
+    "size_bytes": 488712,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      2.136,
+      1.372,
+      1.196
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Dead_Snag_Realistic_Low.glb",
+    "size_bytes": 177308,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.61,
+      7.55,
+      1.772
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_FrozenPond_Realistic_Low.glb",
+    "size_bytes": 179056,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      14,
+      0.517,
+      10
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Fireplace_Fire_Realistic_Low.glb",
+    "size_bytes": 86204,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.661,
+      0.338,
+      0.503
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_RockingChair_Realistic_Low.glb",
+    "size_bytes": 114012,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.6,
+      1.125,
+      0.96
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Campfire_Tripod_Realistic_Low.glb",
+    "size_bytes": 52560,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.527,
+      1.687,
+      1.35
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Cabin_Drift_Realistic_Low.glb",
+    "size_bytes": 73212,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      6.784,
+      0.598,
+      7.671
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Oak_M_Realistic_Low.glb",
+    "size_bytes": 1398284,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      10.992,
+      6.629,
+      7.992
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_SnowTile_Path_Realistic_Low.glb",
+    "size_bytes": 50888,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.15,
+      4
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Axe_Realistic_Low.glb",
+    "size_bytes": 26140,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.826,
+      0.034,
+      0.183
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Dead_StumpCut_Realistic_Low.glb",
+    "size_bytes": 52176,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      2.014,
+      0.647,
+      2.113
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Cabin_Assembled_Realistic_Low.glb",
+    "size_bytes": 1299620,
+    "animations": [],
+    "mesh_count": 4,
+    "material_count": 5,
+    "image_count": 12,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      6.784,
+      4.343,
+      8.445
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Fireplace_Realistic_Low.glb",
+    "size_bytes": 328316,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.849,
+      4.64,
+      1.62
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Stove_Realistic_Low.glb",
+    "size_bytes": 103352,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.61,
+      2.255,
+      0.533
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Tuckamore_M_Realistic_Low.glb",
+    "size_bytes": 441640,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4.252,
+      1.08,
+      3.072
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_SnowTile_PathCorner_Realistic_Low.glb",
+    "size_bytes": 50944,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.184,
+      4
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Campfire_Flames_Realistic_Low.glb",
+    "size_bytes": 21560,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.247,
+      0.395,
+      0.253
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Cabin_Realistic_Low.glb",
+    "size_bytes": 1029820,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4.874,
+      3.947,
+      7.156
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Campfire_Realistic_Low.glb",
+    "size_bytes": 283456,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      3.068,
+      0.229,
+      3.132
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Pine_M_Realistic_Low.glb",
+    "size_bytes": 767176,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      8.966,
+      7.001,
+      8.916
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Firewood_Split_Half_Realistic_Low.glb",
+    "size_bytes": 19228,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.4,
+      0.082,
+      0.16
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Fireplace_Assembled_Realistic_Low.glb",
+    "size_bytes": 513928,
+    "animations": [],
+    "mesh_count": 5,
+    "material_count": 5,
+    "image_count": 16,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.849,
+      4.659,
+      1.632
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Dead_Snapped_Realistic_Low.glb",
+    "size_bytes": 254360,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      7.518,
+      3.804,
+      2.416
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_LeanTo_Drift_Realistic_Low.glb",
+    "size_bytes": 20036,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      3.903,
+      0.32,
+      2.954
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Oak_L_Realistic_Low.glb",
+    "size_bytes": 1875564,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      15.699,
+      9.846,
+      12.07
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Dead_Windthrow_Realistic_Low.glb",
+    "size_bytes": 236408,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      11.629,
+      2.701,
+      2.939
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Fireplace_Snow_Realistic_Low.glb",
+    "size_bytes": 28772,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.004,
+      0.071,
+      0.824
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Spruce_L_Realistic_Low.glb",
+    "size_bytes": 997072,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      2.816,
+      8.75,
+      2.828
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_SnowDrift_Realistic_Low.glb",
+    "size_bytes": 17864,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      3.0,
+      0.55,
+      1.6
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Firewood_ChoppingBlock_Axe_Realistic_Low.glb",
+    "size_bytes": 66932,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.909,
+      0.956,
+      0.744
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Campfire_Cold_Realistic_Low.glb",
+    "size_bytes": 251876,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.087,
+      0.229,
+      1.147
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Fireplace_Flames_Realistic_Low.glb",
+    "size_bytes": 21424,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.273,
+      0.474,
+      0.114
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Pine_L_Realistic_Low.glb",
+    "size_bytes": 714184,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      8.503,
+      11.001,
+      9.828
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Firewood_Split_Wedge_Realistic_Low.glb",
+    "size_bytes": 11344,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.417,
+      0.115,
+      0.122
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Firewood_Round_Realistic_Low.glb",
+    "size_bytes": 20880,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.408,
+      0.126,
+      0.125
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Spruce_S_Realistic_Low.glb",
+    "size_bytes": 477396,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.161,
+      2.75,
+      1.208
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_LeanTo_Realistic_Low.glb",
+    "size_bytes": 173496,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      2.74,
+      2.235,
+      1.72
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_SnowTile_Flat_Realistic_Low.glb",
+    "size_bytes": 48920,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.15,
+      4
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Cabin_Door_Realistic_Low.glb",
+    "size_bytes": 23740,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.82,
+      1.926,
+      0.076
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Firewood_Split_Quarter_Realistic_Low.glb",
+    "size_bytes": 13344,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.408,
+      0.118,
+      0.115
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Campfire_Assembled_Realistic_Low.glb",
+    "size_bytes": 415872,
+    "animations": [],
+    "mesh_count": 4,
+    "material_count": 4,
+    "image_count": 13,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      3.068,
+      1.687,
+      3.132
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Bed_HayFur_Realistic_Low.glb",
+    "size_bytes": 299592,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.1,
+      1.02,
+      2.173
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Spruce_M_Realistic_Low.glb",
+    "size_bytes": 753008,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.957,
+      5.25,
+      2.027
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Campfire_Pot_Realistic_Low.glb",
+    "size_bytes": 59272,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.346,
+      0.346,
+      0.31
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_SnowBank_Realistic_Low.glb",
+    "size_bytes": 15328,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.703,
+      1.2
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Tuckamore_L_Realistic_Low.glb",
+    "size_bytes": 1139372,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      6.607,
+      3.62,
+      4.442
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Firewood_ChoppingBlock_Realistic_Low.glb",
+    "size_bytes": 44584,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.745,
+      0.482,
+      0.744
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_LeanTo_Assembled_Realistic_Low.glb",
+    "size_bytes": 681596,
+    "animations": [],
+    "mesh_count": 3,
+    "material_count": 3,
+    "image_count": 9,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      3.903,
+      2.235,
+      2.954
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Dead_StumpBroken_Realistic_Low.glb",
+    "size_bytes": 38748,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.883,
+      1.188,
+      2.081
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_SnowShovel_Realistic_Low.glb",
+    "size_bytes": 45044,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.367,
+      0.577,
+      0.453
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Firewood_Pile_Realistic_Low.glb",
+    "size_bytes": 151564,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.739,
+      0.451,
+      0.973
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Dead_Log_Realistic_Low.glb",
+    "size_bytes": 50760,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4.227,
+      0.549,
+      0.78
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Low/SM_Cabin_Roof_Realistic_Low.glb",
+    "size_bytes": 173744,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      5.304,
+      2.222,
+      7.11
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Fireplace_Realistic_Mid.glb",
+    "size_bytes": 958748,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.874,
+      4.64,
+      1.62
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_LeanTo_Drift_Realistic_Mid.glb",
+    "size_bytes": 58896,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4.2,
+      0.319,
+      2.954
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Cabin_Door_Realistic_Mid.glb",
+    "size_bytes": 42708,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.82,
+      1.926,
+      0.105
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_LeanTo_Assembled_Realistic_Mid.glb",
+    "size_bytes": 2266432,
+    "animations": [],
+    "mesh_count": 3,
+    "material_count": 3,
+    "image_count": 9,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4.2,
+      2.246,
+      2.954
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Dead_Windthrow_Realistic_Mid.glb",
+    "size_bytes": 445792,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      11.629,
+      2.701,
+      2.939
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Tuckamore_L_Realistic_Mid.glb",
+    "size_bytes": 2363916,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      6.561,
+      3.62,
+      4.604
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Firewood_Split_Half_Realistic_Mid.glb",
+    "size_bytes": 66660,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.4,
+      0.083,
+      0.16
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Firewood_Split_Quarter_Realistic_Mid.glb",
+    "size_bytes": 47600,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.408,
+      0.118,
+      0.115
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_RockingChair_Realistic_Mid.glb",
+    "size_bytes": 315444,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.598,
+      1.125,
+      0.96
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Firewood_Split_Wedge_Realistic_Mid.glb",
+    "size_bytes": 38800,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.417,
+      0.116,
+      0.122
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Dead_Snag_Realistic_Mid.glb",
+    "size_bytes": 308616,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.61,
+      7.551,
+      1.772
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Dead_Log_Realistic_Mid.glb",
+    "size_bytes": 124800,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4.228,
+      0.559,
+      0.819
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_FrozenPond_Realistic_Mid.glb",
+    "size_bytes": 633952,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      14,
+      0.52,
+      10
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Cabin_Roof_Realistic_Mid.glb",
+    "size_bytes": 467372,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      5.304,
+      2.284,
+      7.11
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Firewood_Round_Realistic_Mid.glb",
+    "size_bytes": 58788,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.408,
+      0.13,
+      0.13
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_SnowTile_PathCorner_Realistic_Mid.glb",
+    "size_bytes": 160916,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.185,
+      4
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Dead_StumpCut_Realistic_Mid.glb",
+    "size_bytes": 108536,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      2.23,
+      0.647,
+      2.272
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Pine_M_Realistic_Mid.glb",
+    "size_bytes": 1485168,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      8.679,
+      7.001,
+      8.943
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Fireplace_Assembled_Realistic_Mid.glb",
+    "size_bytes": 1481848,
+    "animations": [],
+    "mesh_count": 5,
+    "material_count": 5,
+    "image_count": 16,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.874,
+      4.662,
+      1.632
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Cabin_Realistic_Mid.glb",
+    "size_bytes": 2783740,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4.874,
+      3.935,
+      7.149
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_LeanTo_Realistic_Mid.glb",
+    "size_bytes": 437856,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      2.74,
+      2.246,
+      1.72
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_SnowBank_Realistic_Mid.glb",
+    "size_bytes": 47228,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.703,
+      1.2
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Spruce_S_Realistic_Mid.glb",
+    "size_bytes": 1104024,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.207,
+      2.75,
+      1.114
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_SnowDrift_Realistic_Mid.glb",
+    "size_bytes": 61868,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      3.0,
+      0.55,
+      1.6
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Oak_L_Realistic_Mid.glb",
+    "size_bytes": 3914640,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      15.745,
+      9.989,
+      12.085
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_SnowShovel_Realistic_Mid.glb",
+    "size_bytes": 135788,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.367,
+      0.577,
+      0.453
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Stove_Realistic_Mid.glb",
+    "size_bytes": 284036,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.61,
+      2.255,
+      0.533
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Dead_Snapped_Realistic_Mid.glb",
+    "size_bytes": 491932,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      7.544,
+      3.801,
+      2.372
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Firewood_Pile_Realistic_Mid.glb",
+    "size_bytes": 525148,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.739,
+      0.483,
+      0.973
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Spruce_M_Realistic_Mid.glb",
+    "size_bytes": 2019988,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.829,
+      5.25,
+      1.91
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Oak_M_Realistic_Mid.glb",
+    "size_bytes": 2321132,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      10.972,
+      6.76,
+      8.002
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Campfire_Pot_Realistic_Mid.glb",
+    "size_bytes": 176936,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.346,
+      0.35,
+      0.32
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Cabin_Drift_Realistic_Mid.glb",
+    "size_bytes": 265116,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      7.118,
+      0.617,
+      7.671
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Bed_HayFur_Realistic_Mid.glb",
+    "size_bytes": 1045960,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.096,
+      1.02,
+      2.176
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_SnowTile_Flat_Realistic_Mid.glb",
+    "size_bytes": 160124,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.15,
+      4
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Campfire_Assembled_Realistic_Mid.glb",
+    "size_bytes": 1305844,
+    "animations": [],
+    "mesh_count": 4,
+    "material_count": 4,
+    "image_count": 13,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      3.076,
+      1.686,
+      3.167
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Tuckamore_M_Realistic_Mid.glb",
+    "size_bytes": 822756,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4.226,
+      1.08,
+      3.031
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Spruce_L_Realistic_Mid.glb",
+    "size_bytes": 2542744,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      2.847,
+      8.75,
+      2.918
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_SnowTile_Rolling_Realistic_Mid.glb",
+    "size_bytes": 159376,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.486,
+      4
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Dead_StumpBroken_Realistic_Mid.glb",
+    "size_bytes": 88240,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.931,
+      1.211,
+      2.016
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Firewood_ChoppingBlock_Realistic_Mid.glb",
+    "size_bytes": 134524,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.775,
+      0.482,
+      0.778
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Fireplace_Snow_Realistic_Mid.glb",
+    "size_bytes": 122752,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.004,
+      0.074,
+      0.824
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Firewood_ChoppingBlock_Axe_Realistic_Mid.glb",
+    "size_bytes": 211356,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.942,
+      0.958,
+      0.778
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Campfire_Realistic_Mid.glb",
+    "size_bytes": 818108,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      3.076,
+      0.247,
+      3.167
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Campfire_Tripod_Realistic_Mid.glb",
+    "size_bytes": 241616,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.524,
+      1.686,
+      1.346
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_LeanTo_Wood_Realistic_Mid.glb",
+    "size_bytes": 1770328,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      2.119,
+      1.386,
+      1.197
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Fireplace_Fire_Realistic_Mid.glb",
+    "size_bytes": 246588,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.663,
+      0.338,
+      0.505
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_SnowTile_Path_Realistic_Mid.glb",
+    "size_bytes": 160432,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      4,
+      0.176,
+      4
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Fireplace_Flames_Realistic_Mid.glb",
+    "size_bytes": 70168,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.254,
+      0.474,
+      0.139
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Axe_Realistic_Mid.glb",
+    "size_bytes": 83104,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.826,
+      0.035,
+      0.183
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Cabin_Assembled_Realistic_Mid.glb",
+    "size_bytes": 3558040,
+    "animations": [],
+    "mesh_count": 4,
+    "material_count": 5,
+    "image_count": 12,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      7.118,
+      4.405,
+      8.438
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Campfire_Flames_Realistic_Mid.glb",
+    "size_bytes": 70160,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.282,
+      0.425,
+      0.248
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Fireplace_Crane_Realistic_Mid.glb",
+    "size_bytes": 84916,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      0.688,
+      0.66,
+      0.056
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Campfire_Cold_Realistic_Mid.glb",
+    "size_bytes": 685124,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      1.111,
+      0.25,
+      1.18
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/world/north-atlantic/GLB/Mid/SM_Pine_L_Realistic_Mid.glb",
+    "size_bytes": 1387200,
+    "animations": [],
+    "mesh_count": 1,
+    "material_count": 2,
+    "image_count": 4,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      8.503,
+      11.001,
+      9.802
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/models/characters/santa-claus-rigged.glb",
+    "size_bytes": 13527540,
+    "animations": [
+      "run",
+      "walk"
+    ],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": 300000,
+    "dimensions_from_metadata": "1.212 x 0.493 x 1.800",
+    "geometry_accessor_bounds_xyz": [
+      1.212,
+      1.8,
+      0.493
+    ],
+    "asset_extras": {
+      "license": "CC0-1.0",
+      "source": "grab3d.com",
+      "generator": "Created by grab3d",
+      "created": "2026-11-16",
+      "variant": "download",
+      "dimensions_m": "1.212 x 0.493 x 1.800",
+      "triangles": 300000,
+      "notes": "rigged santa claus (Meshy auto-rig, 24 humanoid bones) with two animation clips: walk, run"
+    }
+  },
+  {
+    "path": "public/models/characters/reindeer-v1-lod1.glb",
+    "size_bytes": 582680,
+    "animations": [
+      "idle",
+      "graze",
+      "trot",
+      "walk"
+    ],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": null,
+    "dimensions_from_metadata": null,
+    "geometry_accessor_bounds_xyz": [
+      18586,
+      65534,
+      51230
+    ],
+    "asset_extras": {}
+  },
+  {
+    "path": "public/models/characters/girlfriend-christmas-elf-rigged.glb",
+    "size_bytes": 14385948,
+    "animations": [
+      "run",
+      "walk"
+    ],
+    "mesh_count": 1,
+    "material_count": 1,
+    "image_count": 3,
+    "triangles_from_metadata": 300000,
+    "dimensions_from_metadata": "0.949 x 0.372 x 1.650",
+    "geometry_accessor_bounds_xyz": [
+      0.949,
+      1.65,
+      0.372
+    ],
+    "asset_extras": {
+      "license": "CC0-1.0",
+      "source": "grab3d.com",
+      "generator": "Created by grab3d",
+      "created": "2026-12-01",
+      "variant": "download",
+      "dimensions_m": "0.949 x 0.372 x 1.650",
+      "triangles": 300000,
+      "notes": "rigged christmas elf girl (Meshy auto-rig, 24 humanoid bones) with two animation clips: walk, run"
+    }
+  }
+]

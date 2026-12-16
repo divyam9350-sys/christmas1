@@ -1,0 +1,154 @@
+{
+  "name": "Operation Christmas \u2014 Winter Kingdom",
+  "version": "1.0",
+  "coordinate_system": "Three.js: X east/west, Y up, Z north/south; units are metres",
+  "world_bounds": {
+    "x": [
+      -190,
+      190
+    ],
+    "z": [
+      -210,
+      190
+    ]
+  },
+  "spawn": {
+    "position": [
+      0,
+      0,
+      125
+    ],
+    "heading": "north toward Christmas Town"
+  },
+  "regions": [
+    {
+      "id": "mountain-gate",
+      "name": "Snowfall Mountain Gate",
+      "center": [
+        0,
+        0,
+        90
+      ],
+      "radius": 55,
+      "description": "Entry valley, distant mountain silhouettes, winding snowy road and forested ridges."
+    },
+    {
+      "id": "pine-forest",
+      "name": "Enchanted Pine Forest",
+      "center": [
+        -85,
+        0,
+        15
+      ],
+      "radius": 65,
+      "description": "Dense snow-covered spruce, pine and oak trees, clearings, lantern-lit paths and a hidden memory spot."
+    },
+    {
+      "id": "christmas-town",
+      "name": "Christmas Town",
+      "center": [
+        0,
+        0,
+        0
+      ],
+      "radius": 55,
+      "description": "Central settlement with cabins, ice-cream shop, decorated square, fireplace and festive props."
+    },
+    {
+      "id": "frozen-lake",
+      "name": "Crystal Frozen Lake",
+      "center": [
+        88,
+        0,
+        48
+      ],
+      "radius": 48,
+      "description": "Large frozen pond, snowy banks, open space for skating and a couple dance scene."
+    },
+    {
+      "id": "woodland-cabin",
+      "name": "The Warm Cabin",
+      "center": [
+        -85,
+        0,
+        -90
+      ],
+      "radius": 45,
+      "description": "Secluded log cabin, lean-to, campfire, firewood and intimate interior scene."
+    },
+    {
+      "id": "grand-palace",
+      "name": "The Grand Christmas Palace",
+      "center": [
+        0,
+        0,
+        -165
+      ],
+      "radius": 60,
+      "description": "Final surprise destination; winter palace on a raised snowy terrace, decorated approach and open forecourt for Santa and girlfriend reunion."
+    }
+  ],
+  "main_route": [
+    [
+      0,
+      0,
+      125
+    ],
+    [
+      0,
+      0,
+      65
+    ],
+    [
+      0,
+      0,
+      20
+    ],
+    [
+      -35,
+      0,
+      0
+    ],
+    [
+      -70,
+      0,
+      -20
+    ],
+    [
+      -45,
+      0,
+      -75
+    ],
+    [
+      0,
+      0,
+      -110
+    ],
+    [
+      0,
+      0,
+      -165
+    ]
+  ],
+  "assets": {
+    "characters": [
+      "public/models/characters/santa-claus-rigged.glb",
+      "public/models/characters/girlfriend-christmas-elf-rigged.glb",
+      "public/models/characters/reindeer-v1-lod1.glb"
+    ],
+    "landmarks": [
+      "public/world/buildings/winter-palace.glb",
+      "public/world/buildings/ice-cream-shop.glb",
+      "public/world/buildings/historic-timber-log-cabin.glb",
+      "public/world/buildings/wooden-log-cabin.glb"
+    ],
+    "north_atlantic_low": "public/world/north-atlantic/GLB/Low/",
+    "north_atlantic_mid": "public/world/north-atlantic/GLB/Mid/"
+  },
+  "performance": {
+    "nearby_assets": "Realistic Mid within roughly 35m of player",
+    "distant_assets": "Realistic Low beyond roughly 35m",
+    "tree_clones_initial": 54,
+    "progressive_loading": "Load each region on approach; avoid loading all GLBs simultaneously"
+  }
+}

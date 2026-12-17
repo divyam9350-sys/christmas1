@@ -1,16 +1,46 @@
+import { useEffect } from 'react';
+import { loadChristmasContent } from './data/contentTypes';
+import { useGameStore } from './state/useGameStore';
 import { ChristmasScene } from './scene/ChristmasScene';
 import { IntroCinematic } from './ui/IntroCinematic';
 import { GameHUD } from './ui/GameHUD';
-import { GameModals } from './ui/GameModals';
 import { MobileControls } from './ui/MobileControls';
+import { WinterKingdomMapModal } from './ui/WinterKingdomMapModal';
+import { PhotoGalleryModal } from './ui/PhotoGalleryModal';
+import { GameModals } from './ui/GameModals';
 
 export function App() {
+  const setMemories = useGameStore((s) => s.setMemories);
+  const setStoryConfig = useGameStore((s) => s.setStoryConfig);
+  const setDbLoading = useGameStore((s) => s.setDbLoading);
+
+  useEffect(() => {
+    let active = true;
+    setDbLoading(true);
+
+    loadChristmasContent()
+      .then((content) => {
+        if (!active) return;
+        setMemories(content.memories);
+        setStoryConfig(content.storyConfig);
+      })
+      .finally(() => {
+        if (active) setDbLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [setMemories, setStoryConfig, setDbLoading]);
+
   return (
     <main className="game-shell">
       <ChristmasScene />
       <IntroCinematic />
       <GameHUD />
       <MobileControls />
+      <WinterKingdomMapModal />
+      <PhotoGalleryModal />
       <GameModals />
     </main>
   );

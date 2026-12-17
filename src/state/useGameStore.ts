@@ -1,31 +1,27 @@
 import { create } from 'zustand';
-import { christmasConfig, type MemoryItemConfig, type QuestDiscoveryConfig } from '../config/christmasConfig';
-import type { ZoneId } from '../world/terrainMath';
+import {
+  EMPTY_STORY_CONFIG,
+  type MemoryRecord,
+  type StoryConfigRecord,
+} from '../data/contentTypes';
+import { resolveBellTossThrow } from '../game/carnivalRules';
+import { SPAWN_POINT, type ZoneId } from '../world/terrainMath';
 
 export type GamePhase =
-  | 'loading'
-  | 'intro-dark'
-  | 'intro-flyover'
-  | 'intro-title'
+  | 'title'
   | 'playing'
-  | 'memory-focus'
-  | 'sky-arrival'
-  | 'santa-dialogue'
-  | 'romantic-scene'
+  | 'cinema-reunion'
   | 'wish-reveal';
 
-export type RomanticSceneId = 'dance' | 'kiss' | 'embrace' | 'sleigh-ride';
-export type PlayerEmoteId = 'none' | 'dance' | 'twirl' | 'wave' | 'kiss';
-
-export type GraphicsQuality = 'ultra' | 'high' | 'medium';
+export type RomanticShotId = 'arrival' | 'dance' | 'dip' | 'kiss' | 'embrace';
+export type GraphicsQuality = 'balanced' | 'high';
+export type EmoteTriggerMode = 'dance' | 'kiss' | 'twirl' | 'wave' | 'recoil' | 'throw';
 
 export interface GraphicsSettings {
   quality: GraphicsQuality;
   shadows: boolean;
   bloom: boolean;
-  depthOfField: boolean;
-  snowIntensity: number; // 0.3 .. 1.5
-  weatherMode: 'gentle-snow' | 'blizzard-aurora' | 'starlit-calm';
+  snowIntensity: number;
 }
 
 export interface AudioSettings {
@@ -39,35 +35,66 @@ export interface InteractionTarget {
   id: string;
   label: string;
   sublabel?: string;
-  kind: 'quest' | 'portal' | 'memory' | 'door' | 'santa' | 'gift';
-  position: [number, number, number];
+  kind:
+    | 'town-note'
+    | 'gallery'
+    | 'lake-dance'
+    | 'palace-reunion'
+    | 'gift'
+    | 'cutout'
+    | 'lantern'
+    | 'bell-toss'
+    | 'bell-reset'
+    | 'cocoa-stall'
+    | 'golden-bell';
+  memoryIndex?: number;
+  posePosition?: [number, number, number];
+  poseHeading?: number;
 }
 
 interface GameStore {
   phase: GamePhase;
-  realm: 'overworld' | 'memory-universe';
   currentZone: ZoneId;
-  discoveredZones: ZoneId[];
-  collectedQuestIds: string[];
-  viewedMemoryIds: string[];
-  activeQuestModal: QuestDiscoveryConfig | null;
-  activeMemory: MemoryItemConfig | null;
-  nearbyInteraction: InteractionTarget | null;
+  activeShot: RomanticShotId;
+  arrivalElapsed: number;
   santaDialogueIndex: number;
-  skyArrivalDone: boolean;
-  skyArrivalProgress: number;
-  activeRomanticScene: RomanticSceneId | null;
-  playerEmote: PlayerEmoteId;
-  workshopDoorOpen: boolean;
-  castleGateOpen: boolean;
-  wishOpened: boolean;
-  showSettings: boolean;
-  showQuestLog: boolean;
+  reunionCompleted: boolean;
+  assetsReady: boolean;
+  loadProgress: number;
+
+  // Database-backed content (Supabase + JSON fallback)
+  memories: MemoryRecord[];
+  storyConfig: StoryConfigRecord;
+  dbLoading: boolean;
+
+  // Gameplay & Interactive Features
+  collectedBells: string[];
+  lanternsReleased: number;
+  carnivalScore: number;
+  carnivalThrowSeq: number;
+  bellBroken: boolean;
+  punchSignal: number;
+  cutoutFlashSignal: number;
+  emoteRequest: { mode: EmoteTriggerMode; seq: number } | null;
+  castleDoorOpen: boolean;
+
+  // Modals
+  showGallery: boolean;
+  activeGalleryIndex: number;
   showMap: boolean;
+  showTownNote: boolean;
+  showSettings: boolean;
+
+  // Player state & Auto-Guide
+  nearbyInteraction: InteractionTarget | null;
   playerPosition: [number, number, number];
   playerHeading: number;
   teleportTarget: [number, number, number] | null;
   teleportHeading: number | null;
+  autoWalkTarget: [number, number] | null;
+  toastMessage: string | null;
+
+  // Settings & Mobile
   graphics: GraphicsSettings;
   audio: AudioSettings;
   isTouchDevice: boolean;
@@ -75,33 +102,43 @@ interface GameStore {
   mobileLookDelta: { x: number; y: number };
   mobileJumpQueued: boolean;
   mobileInteractQueued: boolean;
-  toastMessage: string | null;
 
   setPhase: (phase: GamePhase) => void;
-  setRealm: (realm: 'overworld' | 'memory-universe') => void;
+  setAssetsReady: (ready: boolean, progress: number) => void;
   setCurrentZone: (zone: ZoneId) => void;
+  setMemories: (memories: MemoryRecord[]) => void;
+  setStoryConfig: (cfg: StoryConfigRecord) => void;
+  setDbLoading: (v: boolean) => void;
+
+  collectBell: (id: string) => void;
+  releaseLantern: () => void;
+  throwCarnivalSnowball: () => { nextScore: number; justBroke: boolean };
+  addCarnivalPoint: () => void;
+  resetCarnivalGame: () => void;
+  triggerPunchImpact: () => void;
+  triggerCutoutFlash: () => void;
+  requestEmote: (mode: EmoteTriggerMode) => void;
+  setCastleDoorOpen: (open: boolean) => void;
+
+  openGallery: (index?: number) => void;
+  closeGallery: () => void;
+  setShowMap: (v: boolean) => void;
+  setShowTownNote: (v: boolean) => void;
+  setShowSettings: (v: boolean) => void;
+
+  setNearbyInteraction: (target: InteractionTarget | null) => void;
   setPlayerTransform: (pos: [number, number, number], heading: number) => void;
   requestTeleport: (pos: [number, number, number], heading?: number) => void;
   clearTeleport: () => void;
-  setNearbyInteraction: (target: InteractionTarget | null) => void;
-  collectQuest: (questId: string) => void;
-  closeQuestModal: () => void;
-  openMemory: (memory: MemoryItemConfig) => void;
-  closeMemory: () => void;
-  toggleWorkshopDoor: () => void;
-  openCastleGate: () => void;
-  startSantaDialogue: () => void;
+  setAutoWalkTarget: (target: [number, number] | null) => void;
+
+  startPalaceReunion: () => void;
+  setActiveShot: (shot: RomanticShotId) => void;
+  setArrivalElapsed: (sec: number) => void;
   advanceSantaDialogue: () => void;
-  startSkyArrivalCutscene: () => void;
-  setSkyArrivalProgress: (p: number) => void;
-  finishSkyArrivalCutscene: () => void;
-  startRomanticScene: (scene: RomanticSceneId) => void;
-  stopRomanticScene: () => void;
-  setPlayerEmote: (emote: PlayerEmoteId) => void;
-  openChristmasWish: () => void;
-  setShowSettings: (v: boolean) => void;
-  setShowQuestLog: (v: boolean) => void;
-  setShowMap: (v: boolean) => void;
+  openWishReveal: () => void;
+  exitCinemaToWorld: () => void;
+
   updateGraphics: (partial: Partial<GraphicsSettings>) => void;
   updateAudio: (partial: Partial<AudioSettings>) => void;
   setIsTouchDevice: (v: boolean) => void;
@@ -115,54 +152,64 @@ interface GameStore {
   showToast: (msg: string) => void;
 }
 
-const detectDefaultQuality = (): GraphicsQuality => {
-  if (typeof window === 'undefined') return 'high';
-  const isSmallScreen = window.innerWidth < 768;
-  const cores = navigator.hardwareConcurrency || 4;
-  if (isSmallScreen || cores <= 4) return 'medium';
-  if (cores >= 8 && window.devicePixelRatio <= 2) return 'ultra';
-  return 'high';
-};
+function syncBodyPhase(phase: GamePhase) {
+  if (typeof document !== 'undefined') {
+    document.body.dataset.state = phase;
+  }
+}
 
-const defaultQuality = detectDefaultQuality();
+syncBodyPhase('title');
+
+let seqCounter = 1;
 
 export const useGameStore = create<GameStore>((set, get) => ({
-  phase: 'intro-dark',
-  realm: 'overworld',
-  currentZone: 'village',
-  discoveredZones: ['village'],
-  collectedQuestIds: [],
-  viewedMemoryIds: [],
-  activeQuestModal: null,
-  activeMemory: null,
-  nearbyInteraction: null,
+  phase: 'title',
+  currentZone: 'mountain-gate',
+  activeShot: 'arrival',
+  arrivalElapsed: 0,
   santaDialogueIndex: 0,
-  skyArrivalDone: false,
-  skyArrivalProgress: 0,
-  activeRomanticScene: null,
-  playerEmote: 'none',
-  workshopDoorOpen: false,
-  castleGateOpen: false,
-  wishOpened: false,
-  showSettings: false,
-  showQuestLog: false,
+  reunionCompleted: false,
+  assetsReady: false,
+  loadProgress: 0,
+
+  memories: [],
+  storyConfig: EMPTY_STORY_CONFIG,
+  dbLoading: true,
+
+  collectedBells: [],
+  lanternsReleased: 0,
+  carnivalScore: 0,
+  carnivalThrowSeq: 0,
+  bellBroken: false,
+  punchSignal: 0,
+  cutoutFlashSignal: 0,
+  emoteRequest: null,
+  castleDoorOpen: false,
+
+  showGallery: false,
+  activeGalleryIndex: 0,
   showMap: false,
-  playerPosition: [0, 0, 12],
+  showTownNote: false,
+  showSettings: false,
+
+  nearbyInteraction: null,
+  playerPosition: SPAWN_POINT,
   playerHeading: Math.PI,
   teleportTarget: null,
   teleportHeading: null,
+  autoWalkTarget: null,
+  toastMessage: null,
+
   graphics: {
-    quality: defaultQuality,
+    quality: 'balanced',
     shadows: true,
     bloom: true,
-    depthOfField: defaultQuality === 'ultra',
-    snowIntensity: defaultQuality === 'medium' ? 0.65 : 1.0,
-    weatherMode: 'gentle-snow',
+    snowIntensity: 0.75,
   },
   audio: {
     muted: false,
     masterVolume: 0.72,
-    musicVolume: 0.68,
+    musicVolume: 0.65,
     sfxVolume: 0.85,
   },
   isTouchDevice:
@@ -172,151 +219,112 @@ export const useGameStore = create<GameStore>((set, get) => ({
   mobileLookDelta: { x: 0, y: 0 },
   mobileJumpQueued: false,
   mobileInteractQueued: false,
-  toastMessage: null,
 
-  setPhase: (phase) => set({ phase }),
-  setRealm: (realm) => {
-    const target: [number, number, number] =
-      realm === 'memory-universe' ? [0, 0.2, 4] : [44, 2.3, -29];
-    const heading = Math.PI;
-    set({
-      realm,
-      currentZone: realm === 'memory-universe' ? 'memory-universe' : 'castle',
-      teleportTarget: target,
-      teleportHeading: heading,
-      nearbyInteraction: null,
-    });
+  setPhase: (phase) => {
+    syncBodyPhase(phase);
+    set({ phase });
   },
+  setAssetsReady: (assetsReady, loadProgress) => set({ assetsReady, loadProgress }),
   setCurrentZone: (zone) => {
-    const { currentZone, discoveredZones } = get();
-    if (zone === currentZone) return;
-    const isNew = !discoveredZones.includes(zone);
+    if (zone === get().currentZone) return;
+    set({ currentZone: zone });
+  },
+  setMemories: (memories) => set({ memories }),
+  setStoryConfig: (storyConfig) => set({ storyConfig }),
+  setDbLoading: (dbLoading) => set({ dbLoading }),
+
+  collectBell: (id) =>
+    set((s) =>
+      s.collectedBells.includes(id)
+        ? s
+        : { collectedBells: [...s.collectedBells, id] },
+    ),
+  releaseLantern: () => set((s) => ({ lanternsReleased: s.lanternsReleased + 1 })),
+  throwCarnivalSnowball: () => {
+    const s = get();
+    const res = resolveBellTossThrow(s.carnivalScore, s.bellBroken);
     set({
-      currentZone: zone,
-      discoveredZones: isNew ? [...discoveredZones, zone] : discoveredZones,
+      carnivalScore: res.nextScore,
+      bellBroken: res.broken,
+      carnivalThrowSeq: s.carnivalThrowSeq + 1,
     });
-    if (isNew) {
-      const labels: Record<ZoneId, string> = {
-        village: 'Christmas Village',
-        cave: 'Hidden Crystal Ice Cave',
-        castle: 'Magical Christmas Castle',
-        workshop: "Santa's Workshop",
-        lake: 'Frozen Starlight Lake',
-        summit: 'Mountain Summit Sanctuary',
-        forest: 'Whispering Pine Forest',
-        'memory-universe': 'The Memory Universe',
-      };
-      get().showToast(`Discovered: ${labels[zone]}`);
-    }
+    return { nextScore: res.nextScore, justBroke: res.justBroke };
   },
-  setPlayerTransform: (pos, heading) => set({ playerPosition: pos, playerHeading: heading }),
-  requestTeleport: (pos, heading) => set({ teleportTarget: pos, teleportHeading: heading ?? null }),
-  clearTeleport: () => set({ teleportTarget: null, teleportHeading: null }),
-  setNearbyInteraction: (target) => set({ nearbyInteraction: target }),
-
-  collectQuest: (questId) => {
-    const quest = christmasConfig.quests.find((q) => q.id === questId);
-    if (!quest) return;
-    const prev = get().collectedQuestIds;
-    const collectedQuestIds = prev.includes(questId) ? prev : [...prev, questId];
-    const castleGateOpen =
-      get().castleGateOpen || questId === 'quest-key-cave';
+  addCarnivalPoint: () => {
+    get().throwCarnivalSnowball();
+  },
+  resetCarnivalGame: () =>
     set({
-      collectedQuestIds,
-      activeQuestModal: quest,
-      castleGateOpen,
-    });
-  },
-  closeQuestModal: () => set({ activeQuestModal: null }),
-
-  openMemory: (memory) => {
-    const prev = get().viewedMemoryIds;
-    set({
-      activeMemory: memory,
-      phase: 'memory-focus',
-      viewedMemoryIds: prev.includes(memory.id) ? prev : [...prev, memory.id],
-    });
-  },
-  closeMemory: () => set({ activeMemory: null, phase: 'playing' }),
-
-  toggleWorkshopDoor: () => set((s) => ({ workshopDoorOpen: !s.workshopDoorOpen })),
-  openCastleGate: () => set({ castleGateOpen: true }),
-
-  startSantaDialogue: () => set({ phase: 'santa-dialogue', santaDialogueIndex: 0, activeRomanticScene: null }),
-  advanceSantaDialogue: () => {
-    const idx = get().santaDialogueIndex;
-    const total = christmasConfig.santaConfig.dialogueLines.length;
-    if (idx + 1 < total) {
-      set({ santaDialogueIndex: idx + 1 });
-    }
-  },
-  startSkyArrivalCutscene: () =>
-    set({
-      phase: 'sky-arrival',
-      skyArrivalProgress: 0,
-      activeRomanticScene: null,
-      nearbyInteraction: null,
+      carnivalScore: 0,
+      bellBroken: false,
     }),
-  setSkyArrivalProgress: (skyArrivalProgress) => set({ skyArrivalProgress }),
-  finishSkyArrivalCutscene: () =>
-    set({
-      skyArrivalDone: true,
-      skyArrivalProgress: 1,
-      phase: 'santa-dialogue',
-      santaDialogueIndex: 0,
-    }),
-  startRomanticScene: (scene) =>
-    set({
-      phase: 'romantic-scene',
-      activeRomanticScene: scene,
-      playerEmote: 'none',
-    }),
-  stopRomanticScene: () =>
-    set({
-      phase: 'playing',
-      activeRomanticScene: null,
-    }),
-  setPlayerEmote: (playerEmote) => set({ playerEmote }),
-  openChristmasWish: () => {
-    const prev = get().collectedQuestIds;
-    const collectedQuestIds = prev.includes('quest-gift-summit')
-      ? prev
-      : [...prev, 'quest-gift-summit'];
-    set({
-      phase: 'wish-reveal',
-      wishOpened: true,
-      collectedQuestIds,
-    });
-  },
+  triggerPunchImpact: () =>
+    set((s) => ({
+      punchSignal: s.punchSignal + 1,
+      emoteRequest: { mode: 'recoil', seq: ++seqCounter },
+    })),
+  triggerCutoutFlash: () =>
+    set((s) => ({ cutoutFlashSignal: s.cutoutFlashSignal + 1 })),
+  requestEmote: (mode) =>
+    set({ emoteRequest: { mode, seq: ++seqCounter } }),
+  setCastleDoorOpen: (castleDoorOpen) => set({ castleDoorOpen }),
 
-  setShowSettings: (showSettings) => set({ showSettings }),
-  setShowQuestLog: (showQuestLog) => set({ showQuestLog }),
+  openGallery: (index = 0) =>
+    set({ showGallery: true, activeGalleryIndex: Math.max(0, index) }),
+  closeGallery: () => set({ showGallery: false }),
   setShowMap: (showMap) => set({ showMap }),
+  setShowTownNote: (showTownNote) => set({ showTownNote }),
+  setShowSettings: (showSettings) => set({ showSettings }),
+
+  setNearbyInteraction: (nearbyInteraction) => set({ nearbyInteraction }),
+  setPlayerTransform: (playerPosition, playerHeading) => set({ playerPosition, playerHeading }),
+  requestTeleport: (pos, heading) =>
+    set({ teleportTarget: pos, teleportHeading: heading ?? null, autoWalkTarget: null }),
+  clearTeleport: () => set({ teleportTarget: null, teleportHeading: null }),
+  setAutoWalkTarget: (autoWalkTarget) => set({ autoWalkTarget }),
+
+  startPalaceReunion: () => {
+    syncBodyPhase('cinema-reunion');
+    set({
+      phase: 'cinema-reunion',
+      activeShot: 'arrival',
+      arrivalElapsed: 0,
+      santaDialogueIndex: 0,
+      autoWalkTarget: null,
+      nearbyInteraction: null,
+    });
+  },
+  setActiveShot: (activeShot) =>
+    set({
+      activeShot,
+      ...(activeShot === 'arrival' ? { arrivalElapsed: 0 } : {}),
+    }),
+  setArrivalElapsed: (arrivalElapsed) => set({ arrivalElapsed }),
+  advanceSantaDialogue: () => set((s) => ({ santaDialogueIndex: s.santaDialogueIndex + 1 })),
+  openWishReveal: () => {
+    syncBodyPhase('wish-reveal');
+    set({ phase: 'wish-reveal', reunionCompleted: true });
+  },
+  exitCinemaToWorld: () => {
+    syncBodyPhase('playing');
+    set({ phase: 'playing', activeShot: 'arrival', arrivalElapsed: 0 });
+  },
+
   updateGraphics: (partial) =>
     set((s) => {
       const next = { ...s.graphics, ...partial };
-      if (partial.quality) {
-        if (partial.quality === 'ultra') {
-          next.shadows = true;
-          next.bloom = true;
-          next.depthOfField = true;
-          next.snowIntensity = 1.15;
-        } else if (partial.quality === 'high') {
-          next.shadows = true;
-          next.bloom = true;
-          next.depthOfField = false;
-          next.snowIntensity = 1.0;
-        } else {
-          next.shadows = false;
-          next.bloom = true;
-          next.depthOfField = false;
-          next.snowIntensity = 0.55;
-        }
+      if (partial.quality === 'balanced') {
+        next.shadows = true;
+        next.bloom = true;
+        next.snowIntensity = 0.7;
+      } else if (partial.quality === 'high') {
+        next.shadows = true;
+        next.bloom = true;
+        next.snowIntensity = 1.05;
       }
       return { graphics: next };
     }),
   updateAudio: (partial) => set((s) => ({ audio: { ...s.audio, ...partial } })),
-
   setIsTouchDevice: (isTouchDevice) => set({ isTouchDevice }),
   setMobileMoveInput: (x, y) => set({ mobileMoveInput: { x, y } }),
   addMobileLookDelta: (dx, dy) =>
@@ -328,9 +336,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     })),
   consumeMobileLookDelta: () => {
     const d = get().mobileLookDelta;
-    if (d.x !== 0 || d.y !== 0) {
-      set({ mobileLookDelta: { x: 0, y: 0 } });
-    }
+    if (d.x !== 0 || d.y !== 0) set({ mobileLookDelta: { x: 0, y: 0 } });
     return d;
   },
   queueMobileJump: () => set({ mobileJumpQueued: true }),
@@ -347,10 +353,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
   showToast: (msg) => {
     set({ toastMessage: msg });
-    setTimeout(() => {
-      if (get().toastMessage === msg) {
-        set({ toastMessage: null });
-      }
-    }, 3600);
+    window.setTimeout(() => {
+      if (get().toastMessage === msg) set({ toastMessage: null });
+    }, 3400);
   },
 }));

@@ -1,198 +1,183 @@
-import { BookOpen, Compass, Heart, Music, Settings, Sparkles, Volume2, VolumeX } from 'lucide-react';
-import { christmasConfig } from '../config/christmasConfig';
+import {
+  Compass,
+  Images,
+  Map as MapIcon,
+  Settings,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { soundEngine } from '../audio/SoundEngine';
-import { useGameStore, type PlayerEmoteId } from '../state/useGameStore';
-import { getMemoryFrameLayout } from '../world/memoryLayout';
-import type { ZoneId } from '../world/terrainMath';
-
-const ZONE_LABELS: Record<ZoneId, string> = {
-  village: 'Christmas Village',
-  cave: 'Hidden Crystal Ice Cave',
-  castle: 'Magical Christmas Castle',
-  workshop: "Santa's Workshop",
-  lake: 'Frozen Starlight Lake',
-  summit: 'Mountain Summit Sanctuary',
-  forest: 'Whispering Pine Forest',
-  'memory-universe': 'The Memory Universe',
-};
+import { GOLDEN_BELLS, STORY_STOPS, ZONE_LABELS } from '../config/christmasConfig';
+import { BELL_BREAK_SCORE } from '../game/carnivalRules';
+import { useGameStore } from '../state/useGameStore';
 
 export function GameHUD() {
   const phase = useGameStore((s) => s.phase);
   const currentZone = useGameStore((s) => s.currentZone);
-  const realm = useGameStore((s) => s.realm);
-  const collectedQuestIds = useGameStore((s) => s.collectedQuestIds);
   const nearbyInteraction = useGameStore((s) => s.nearbyInteraction);
+  const autoWalkTarget = useGameStore((s) => s.autoWalkTarget);
   const toastMessage = useGameStore((s) => s.toastMessage);
   const audio = useGameStore((s) => s.audio);
-  const playerEmote = useGameStore((s) => s.playerEmote);
+  const collectedBells = useGameStore((s) => s.collectedBells);
+  const lanternsReleased = useGameStore((s) => s.lanternsReleased);
+  const carnivalScore = useGameStore((s) => s.carnivalScore);
+  const bellBroken = useGameStore((s) => s.bellBroken);
 
-  const setShowQuestLog = useGameStore((s) => s.setShowQuestLog);
+  const openGallery = useGameStore((s) => s.openGallery);
   const setShowMap = useGameStore((s) => s.setShowMap);
   const setShowSettings = useGameStore((s) => s.setShowSettings);
+  const setAutoWalkTarget = useGameStore((s) => s.setAutoWalkTarget);
+  const queueMobileInteract = useGameStore((s) => s.queueMobileInteract);
+  const requestEmote = useGameStore((s) => s.requestEmote);
   const updateAudio = useGameStore((s) => s.updateAudio);
-  const setPlayerEmote = useGameStore((s) => s.setPlayerEmote);
-  const startRomanticScene = useGameStore((s) => s.startRomanticScene);
-  const startSkyArrivalCutscene = useGameStore((s) => s.startSkyArrivalCutscene);
+  const showToast = useGameStore((s) => s.showToast);
 
   if (phase !== 'playing') return null;
 
-  const activeQuest =
-    christmasConfig.quests.find((q) => !collectedQuestIds.includes(q.id)) ??
-    christmasConfig.quests[christmasConfig.quests.length - 1];
+  const activeStopIndex = STORY_STOPS.findIndex((s) => s.id === currentZone);
+  const nextStop =
+    activeStopIndex >= 0 && activeStopIndex < STORY_STOPS.length - 1
+      ? STORY_STOPS[activeStopIndex + 1]
+      : STORY_STOPS[STORY_STOPS.length - 1];
 
-  const handleInteractionClick = () => {
-    const store = useGameStore.getState();
-    const target = store.nearbyInteraction;
-    if (!target) return;
-    if (target.kind === 'quest') {
-      soundEngine.playMagicChime();
-      store.collectQuest(target.id);
-    } else if (target.kind === 'door') {
-      soundEngine.playDoorCreak();
-      store.toggleWorkshopDoor();
-    } else if (target.kind === 'portal') {
-      soundEngine.playPortalWhoosh();
-      store.setRealm(store.realm === 'overworld' ? 'memory-universe' : 'overworld');
-    } else if (target.kind === 'memory') {
-      const mem = getMemoryFrameLayout().find((n) => n.memory.id === target.id)?.memory;
-      if (mem) {
-        soundEngine.playMagicChime();
-        store.openMemory(mem);
-      }
-    } else if (target.kind === 'santa') {
-      soundEngine.playMagicChime();
-      store.startSantaDialogue();
-    } else if (target.kind === 'gift') {
-      soundEngine.playGiftFanfare();
-      store.openChristmasWish();
+  const handleToggleGuide = () => {
+    if (autoWalkTarget) {
+      setAutoWalkTarget(null);
+      return;
     }
+    setAutoWalkTarget(nextStop.position);
+    showToast(`Guiding to ${nextStop.title}`);
+  };
+
+  const handleTriggerInteract = () => {
+    if (!nearbyInteraction) return;
+    queueMobileInteract();
+  };
+
+  const handleToggleMute = () => {
+    const nextMuted = !audio.muted;
+    updateAudio({ muted: nextMuted });
+    soundEngine.setVolumes(nextMuted, audio.masterVolume, audio.musicVolume, audio.sfxVolume);
   };
 
   return (
     <div className="hud-layer">
-      {/* Top Left Location & Active Quest Guidance */}
+      {/* Top-Left Region, Guided Walk & Fun Collectibles Card */}
       <div className="hud-top-left">
-        <div className="glass-panel" style={{ padding: '12px 16px', borderRadius: 16 }}>
-          <div style={{ fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#f5cd73' }}>
-            {realm === 'memory-universe' ? 'Celestial Realm' : 'Wonderland Valley'}
-          </div>
-          <div className="font-display" style={{ fontSize: 18, fontWeight: 600, color: '#fff8ea', marginTop: 2 }}>
-            {ZONE_LABELS[currentZone]}
-          </div>
-          {activeQuest && (
-            <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-              <div style={{ fontSize: 11, color: '#9ed2ff', fontWeight: 600 }}>
-                Next: {activeQuest.title}
-              </div>
-              <div style={{ fontSize: 12, color: 'rgba(230,238,255,0.78)', marginTop: 2 }}>
-                {activeQuest.hint}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Priiiii Solo Emotes + Summit Romantic Scenes Bar */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          {(
-            [
-              { id: 'dance', label: 'Dance' },
-              { id: 'twirl', label: 'Twirl' },
-              { id: 'wave', label: 'Wave' },
-              { id: 'kiss', label: 'Blow Kiss' },
-            ] as Array<{ id: PlayerEmoteId; label: string }>
-          ).map((em) => (
-            <button
-              key={em.id}
-              className="btn-glass"
-              style={{
-                padding: '5px 10px',
-                fontSize: 11,
-                borderColor: playerEmote === em.id ? '#f5cd73' : undefined,
-                background: playerEmote === em.id ? 'rgba(245, 205, 115, 0.25)' : undefined,
-              }}
-              onClick={() => setPlayerEmote(playerEmote === em.id ? 'none' : em.id)}
-            >
-              <Music size={12} color="#f5cd73" /> {em.label}
-            </button>
-          ))}
-        </div>
-
-        {currentZone === 'summit' && (
-          <div className="glass-panel" style={{ padding: '10px 12px', borderRadius: 14, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            <div style={{ width: '100%', fontSize: 11, color: '#ffb8cc', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 5 }}>
-              <Heart size={12} fill="#ff85a2" color="#ff85a2" /> Priiiii & Divyam Moments
-            </div>
-            <button className="btn-glass" style={{ padding: '5px 10px', fontSize: 11 }} onClick={() => startRomanticScene('dance')}>
-              Dance
-            </button>
-            <button className="btn-glass" style={{ padding: '5px 10px', fontSize: 11 }} onClick={() => startRomanticScene('kiss')}>
-              Kiss
-            </button>
-            <button className="btn-glass" style={{ padding: '5px 10px', fontSize: 11 }} onClick={() => startRomanticScene('embrace')}>
-              Embrace
-            </button>
-            <button className="btn-glass" style={{ padding: '5px 10px', fontSize: 11 }} onClick={() => startRomanticScene('sleigh-ride')}>
-              Sleigh Ride
-            </button>
-            <button className="btn-glass" style={{ padding: '5px 10px', fontSize: 11 }} onClick={startSkyArrivalCutscene}>
-              Sky Arrival
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Top Right Quick Actions */}
-      <div className="hud-top-right">
-        <button className="btn-glass" onClick={() => setShowQuestLog(true)}>
-          <BookOpen size={15} color="#f5cd73" />
-          Quests ({collectedQuestIds.length}/{christmasConfig.quests.length})
-        </button>
-        <button className="btn-glass" onClick={() => setShowMap(true)}>
-          <Compass size={15} color="#82e6ff" />
-          Map
-        </button>
-        <button
-          className="btn-glass"
-          aria-label="Toggle Mute"
-          onClick={() => {
-            soundEngine.init();
-            updateAudio({ muted: !audio.muted });
+        <div
+          className="glass-panel"
+          style={{
+            borderRadius: '16px',
+            padding: '12px 16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
           }}
         >
+          <div style={{ fontSize: '11px', letterSpacing: '0.14em', color: '#f5cd73', textTransform: 'uppercase' }}>
+            {activeStopIndex >= 0 ? `Chapter ${STORY_STOPS[activeStopIndex].chapter} of 4` : 'Winter Kingdom'}
+          </div>
+          <div className="font-display" style={{ fontSize: '16px', fontWeight: 600, color: '#fff8e6' }}>
+            {ZONE_LABELS[currentZone]}
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11px', color: 'rgba(232, 240, 255, 0.85)' }}>
+            <span>🔔 Bells {collectedBells.length}/{GOLDEN_BELLS.length}</span>
+            {(lanternsReleased > 0 || currentZone === 'frozen-lake') && (
+              <span>🏮 Lanterns {lanternsReleased}</span>
+            )}
+            {(carnivalScore > 0 || bellBroken || currentZone === 'frozen-lake') && (
+              <span>{bellBroken ? '💥 Bell Shattered!' : `❄️ Bell Toss ${carnivalScore}/${BELL_BREAK_SCORE}`}</span>
+            )}
+          </div>
+
+          <button
+            className="btn-glass"
+            style={{
+              padding: '7px 12px',
+              fontSize: '12px',
+              justifyContent: 'flex-start',
+              borderColor: autoWalkTarget ? 'rgba(245, 205, 115, 0.7)' : 'rgba(255, 255, 255, 0.16)',
+            }}
+            onClick={handleToggleGuide}
+          >
+            <Compass size={14} color="#f5cd73" />
+            {autoWalkTarget ? 'Cancel Auto-Walk' : `Guide to ${nextStop.title}`}
+          </button>
+        </div>
+      </div>
+
+      {/* Top-Right Compact Controls (no Studio button) */}
+      <div className="hud-top-right">
+        <button className="btn-glass" onClick={() => openGallery(0)}>
+          <Images size={15} color="#f5cd73" />
+          <span>Gallery</span>
+        </button>
+        <button className="btn-glass" onClick={() => setShowMap(true)}>
+          <MapIcon size={15} color="#82d4ff" />
+          <span>Map</span>
+        </button>
+        <button className="btn-glass" onClick={handleToggleMute} title={audio.muted ? 'Unmute' : 'Mute'}>
           {audio.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
         </button>
-        <button className="btn-glass" aria-label="Settings" onClick={() => setShowSettings(true)}>
+        <button className="btn-glass" onClick={() => setShowSettings(true)} title="Settings">
           <Settings size={15} />
         </button>
       </div>
 
-      {/* Zone Discovery Toast */}
+      {/* Toast Banner */}
       {toastMessage && <div className="toast-banner">{toastMessage}</div>}
 
       {/* Contextual Interact Prompt */}
       {nearbyInteraction && (
-        <button className="hud-interact-prompt" onClick={handleInteractionClick}>
-          <Sparkles size={17} color="#f5cd73" />
+        <button className="hud-interact-prompt" onClick={handleTriggerInteract}>
           <span
             style={{
               padding: '2px 8px',
-              borderRadius: 6,
+              borderRadius: '6px',
               background: 'rgba(245, 205, 115, 0.22)',
-              border: '1px solid rgba(245, 205, 115, 0.55)',
-              fontSize: 12,
+              border: '1px solid rgba(245, 205, 115, 0.6)',
+              color: '#ffe5a3',
+              fontSize: '12px',
               fontWeight: 700,
-              color: '#ffe394',
             }}
           >
             E
           </span>
-          <span style={{ fontWeight: 600, fontSize: 14 }}>{nearbyInteraction.label}</span>
+          <div style={{ textAlign: 'left' }}>
+            <div style={{ fontSize: '13px', fontWeight: 600 }}>{nearbyInteraction.label}</div>
+            {nearbyInteraction.sublabel && (
+              <div style={{ fontSize: '11px', opacity: 0.75 }}>{nearbyInteraction.sublabel}</div>
+            )}
+          </div>
         </button>
       )}
 
-      {/* Desktop Controls Legend */}
+      {/* Compact Emotes Strip (1-4 Keys or Click) */}
+      <div className="hud-emote-strip">
+        {(
+          [
+            { key: '1', mode: 'dance', label: 'Dance' },
+            { key: '2', mode: 'kiss', label: 'Blow Kiss' },
+            { key: '3', mode: 'twirl', label: 'Twirl' },
+            { key: '4', mode: 'wave', label: 'Wave' },
+          ] as const
+        ).map((em) => (
+          <button
+            key={em.mode}
+            className="btn-glass"
+            style={{ padding: '6px 10px', fontSize: '12px' }}
+            onClick={() => requestEmote(em.mode)}
+          >
+            <span style={{ color: '#f5cd73', fontWeight: 700 }}>{em.key}</span>
+            <span>{em.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Subtle Controls Hint */}
       <div className="hud-controls-hint">
-        WASD / Arrows: Move • Shift: Run • Space: Jump • Drag Mouse / Q-R: Rotate Camera • E: Interact
+        WASD Stroll · Shift Run · Space Jump · 1-4 Emotes · Drag Camera · E Interact
       </div>
     </div>
   );

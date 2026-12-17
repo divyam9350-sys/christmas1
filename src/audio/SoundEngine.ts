@@ -73,10 +73,11 @@ class ChristmasSoundEngine {
 
   public setZone(zone: ZoneId): void {
     let next: MusicTheme = 'village';
-    if (zone === 'cave') next = 'cave';
-    else if (zone === 'workshop') next = 'workshop';
-    else if (zone === 'memory-universe') next = 'memory';
-    else if (zone === 'summit') next = 'summit';
+    if (zone === 'mountain-gate') next = 'intro';
+    else if (zone === 'frozen-lake') next = 'cave';
+    else if (zone === 'pine-forest') next = 'workshop';
+    else if (zone === 'warm-cabin') next = 'memory';
+    else if (zone === 'grand-palace') next = 'summit';
 
     if (next !== this.currentTheme) {
       this.currentTheme = next;
@@ -84,7 +85,13 @@ class ChristmasSoundEngine {
     }
     if (this.ctx && this.windGain) {
       const windLevel =
-        zone === 'summit' ? 0.24 : zone === 'lake' ? 0.18 : zone === 'cave' ? 0.06 : 0.11;
+        zone === 'grand-palace'
+          ? 0.22
+          : zone === 'frozen-lake'
+            ? 0.18
+            : zone === 'warm-cabin'
+              ? 0.08
+              : 0.11;
       this.windGain.gain.setTargetAtTime(windLevel * this.musicVol, this.ctx.currentTime, 0.8);
     }
   }
@@ -361,6 +368,64 @@ class ChristmasSoundEngine {
     notes.forEach((f, i) => {
       this.playSfxTone(f, i * 0.11, 2.2, 0.14);
     });
+  }
+
+  public playBellHit(ratio = 0.2): void {
+    if (!this.ctx || !this.sfxGain || this.muted) return;
+    this.init();
+    const pitchLift = 1 + ratio * 0.25;
+    this.playSfxTone(880 * pitchLift, 0, 0.65, 0.16);
+    this.playSfxTone(1318.5 * pitchLift, 0.02, 0.55, 0.11);
+    this.playSfxTone(1760 * pitchLift, 0.05, 0.45, 0.08);
+  }
+
+  public playBellShatter(): void {
+    if (!this.ctx || !this.sfxGain || this.muted) return;
+    this.init();
+    [740, 587, 440, 311].forEach((f, i) => {
+      this.playSfxTone(f, i * 0.055, 0.55, 0.18);
+    });
+    if (this.noiseBuffer && this.ctx.state === 'running') {
+      const now = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(1600, now);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.28, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(this.sfxGain);
+      src.start(now, 0, 0.48);
+    }
+  }
+
+  public playComicPunch(): void {
+    if (!this.ctx || !this.sfxGain || this.muted) return;
+    this.init();
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.22);
+    gain.gain.setValueAtTime(0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.28);
+    // Comic boing accent
+    this.playSfxTone(620, 0.06, 0.28, 0.12);
+  }
+
+  public playCameraShutter(): void {
+    if (!this.ctx || !this.sfxGain || this.muted) return;
+    this.init();
+    this.playSfxTone(1480, 0, 0.06, 0.11);
+    this.playSfxTone(1860, 0.055, 0.08, 0.11);
   }
 
   private playSfxTone(freq: number, delay: number, dur: number, amp: number): void {

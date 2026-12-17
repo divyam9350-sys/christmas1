@@ -54,24 +54,21 @@ body,
 }
 
 .glass-panel {
-  background: var(--glass-bg);
+  background: rgba(8, 14, 30, 0.86);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
 }
 
 .pill-badge {
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(7, 12, 26, 0.78);
+  background: rgba(7, 12, 26, 0.88);
   border: 1px solid rgba(255, 224, 150, 0.38);
   color: #ffebc2;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   white-space: nowrap;
-  backdrop-filter: blur(10px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
@@ -162,12 +159,11 @@ body,
   padding: 9px 16px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(12, 20, 38, 0.72);
+  background: rgba(10, 18, 36, 0.86);
   color: #f3f6ff;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  backdrop-filter: blur(12px);
   transition: background 0.18s ease, border-color 0.18s ease;
 }
 
@@ -260,8 +256,18 @@ body,
   animation: fadeSlideUp 0.3s ease;
 }
 
+.hud-emote-strip {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 @media (max-width: 780px) {
-  .hud-controls-hint {
+  .hud-controls-hint,
+  .hud-emote-strip {
     display: none;
   }
   .hud-top-left {
@@ -289,8 +295,7 @@ body,
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(3, 6, 16, 0.68);
-  backdrop-filter: blur(8px);
+  background: rgba(3, 6, 16, 0.78);
 }
 
 .modal-card {
@@ -369,5 +374,4 @@ body,
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(8px);
 }

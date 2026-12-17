@@ -1,12 +1,10 @@
 export type ZoneId =
-  | 'village'
-  | 'cave'
-  | 'castle'
-  | 'workshop'
-  | 'lake'
-  | 'summit'
-  | 'forest'
-  | 'memory-universe';
+  | 'mountain-gate'
+  | 'christmas-town'
+  | 'pine-forest'
+  | 'frozen-lake'
+  | 'warm-cabin'
+  | 'grand-palace';
 
 export interface BoxCollider {
   id: string;
@@ -14,8 +12,6 @@ export interface BoxCollider {
   maxX: number;
   minZ: number;
   maxZ: number;
-  height?: number;
-  isDoor?: boolean;
 }
 
 export interface CircleCollider {
@@ -36,7 +32,6 @@ const gaussian = (x: number, z: number, cx: number, cz: number, rx: number, rz: 
   return Math.exp(-(dx * dx + dz * dz));
 };
 
-// Distance to a line segment in 2D XZ plane
 export const distToSegment2D = (
   px: number,
   pz: number,
@@ -58,7 +53,6 @@ export const distToSegment2D = (
   return { dist: Math.sqrt(dx * dx + dz * dz), t };
 };
 
-// Pseudo-noise for organic snow drifts and mountain ridges
 const hash2 = (x: number, z: number): number => {
   const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453123;
   return s - Math.floor(s);
@@ -80,7 +74,7 @@ export const valueNoise2D = (x: number, z: number): number => {
   return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
 };
 
-export const fbm2D = (x: number, z: number, octaves = 4): number => {
+export const fbm2D = (x: number, z: number, octaves = 3): number => {
   let value = 0;
   let amp = 0.5;
   let freq = 1;
@@ -92,207 +86,171 @@ export const fbm2D = (x: number, z: number, octaves = 4): number => {
   return value;
 };
 
-export const SUMMIT_CENTER: [number, number] = [0, 74];
-export const LAKE_CENTER: [number, number] = [-26, 20];
-export const CASTLE_CENTER: [number, number] = [44, -36];
-export const CAVE_CENTER: [number, number] = [-46, -34];
-export const WORKSHOP_CENTER: [number, number] = [48, 26];
+// Region Centers matching Winter Kingdom layout
+export const GATE_CENTER: [number, number] = [0, 90];
+export const TOWN_CENTER: [number, number] = [0, 0];
+export const FOREST_CENTER: [number, number] = [-85, 15];
+export const LAKE_CENTER: [number, number] = [88, 48];
+export const CABIN_CENTER: [number, number] = [-85, -90];
+export const MEMORY_CASTLE_CENTER: [number, number] = [-85, -90];
+export const PALACE_CENTER: [number, number] = [0, -165];
 
-export const ICE_LEVEL = -0.25;
+export const SPAWN_POINT: [number, number, number] = [0, 0.2, 125];
+export const ICE_LEVEL = -0.18;
 
-// Waypoints for the lantern-lit ascent trail to the Mountain Summit
-const SUMMIT_TRAIL: Array<[number, number, number]> = [
-  [0, 32, 0.2],
-  [-8, 42, 3.0],
-  [8, 52, 6.2],
-  [-4, 61, 9.2],
-  [0, 68, 11.2],
-  [0, 74, 11.5],
+// Main Winter Kingdom Story Route
+export const MAIN_ROUTE: Array<[number, number]> = [
+  [0, 125],
+  [0, 65],
+  [0, 20],
+  [-35, 0],
+  [-70, -20],
+  [-45, -75],
+  [0, -110],
+  [0, -165],
 ];
 
-/**
- * Returns road/path blend factor [0..1] for cobblestone / cleared snow trail shading.
- */
+// Branch to Starlight Ice Carnival (formerly empty lake)
+export const LAKE_BRANCH: Array<[number, number]> = [
+  [0, 20],
+  [44, 34],
+  [74, 48],
+];
+
+// Branch right up to the Enterable Memory Castle front archway
+export const CABIN_BRANCH: Array<[number, number]> = [
+  [-45, -75],
+  [-85, -73],
+  [-85, -82],
+];
+
+export function isInsideMemoryCastle(x: number, z: number): boolean {
+  return x >= -95.4 && x <= -74.6 && z >= -100.8 && z <= -80.2;
+}
+
 export function getPathFactor(x: number, z: number): number {
-  const segments: Array<[number, number, number, number, number]> = [
-    // Village plaza cross-roads
-    [0, 0, -44, -32, 3.0], // Village -> Crystal Cave
-    [0, 0, 42, -34, 3.4],  // Village -> Castle
-    [0, 0, 46, 25, 3.4],   // Village -> Workshop
-    [0, 0, -24, 32, 3.0],  // Village -> Frozen Lake Pier
-    [0, 0, 0, 32, 3.4],    // Village -> Summit Trailhead
-  ];
-
   let factor = 0;
-  // Central village ring
-  const rCenter = Math.hypot(x, z);
-  factor = Math.max(factor, 1 - smoothstep(11, 16, rCenter));
 
-  for (const [ax, az, bx, bz, width] of segments) {
-    const { dist } = distToSegment2D(x, z, ax, az, bx, bz);
-    factor = Math.max(factor, 1 - smoothstep(width * 0.55, width * 1.15, dist));
-  }
+  factor = Math.max(factor, 1 - smoothstep(10, 16, Math.hypot(x - TOWN_CENTER[0], z - TOWN_CENTER[1])));
+  factor = Math.max(factor, 1 - smoothstep(14, 22, Math.hypot(x - PALACE_CENTER[0], z - (PALACE_CENTER[1] + 16))));
 
-  // Summit trail path
-  for (let i = 0; i < SUMMIT_TRAIL.length - 1; i++) {
-    const [ax, az] = SUMMIT_TRAIL[i];
-    const [bx, bz] = SUMMIT_TRAIL[i + 1];
-    const { dist } = distToSegment2D(x, z, ax, az, bx, bz);
-    factor = Math.max(factor, 1 - smoothstep(2.4, 4.4, dist));
-  }
+  const checkPolyline = (pts: Array<[number, number]>, innerW: number, outerW: number) => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i];
+      const [bx, bz] = pts[i + 1];
+      const { dist } = distToSegment2D(x, z, ax, az, bx, bz);
+      factor = Math.max(factor, 1 - smoothstep(innerW, outerW, dist));
+    }
+  };
+
+  checkPolyline(MAIN_ROUTE, 2.5, 4.6);
+  checkPolyline(LAKE_BRANCH, 2.0, 4.0);
+  checkPolyline(CABIN_BRANCH, 2.2, 4.2);
 
   return Math.max(0, Math.min(1, factor));
 }
 
-/**
- * Exact deterministic heightfield used by terrain geometry, buildings, props, and player physics.
- */
 export function getTerrainHeight(x: number, z: number): number {
-  // Subtle rolling snow drifts everywhere
-  const drift = (fbm2D(x * 0.045 + 10, z * 0.045 + 10, 3) - 0.5) * 1.6;
+  const drift = (fbm2D(x * 0.032 + 10, z * 0.032 + 10, 3) - 0.5) * 1.4;
 
-  // Outer alpine mountain ring
-  const distFromOrigin = Math.hypot(x, z);
-  const mountainRing = smoothstep(66, 108, distFromOrigin);
-  const ridgeNoise = fbm2D(x * 0.06 + 3.1, z * 0.06 + 7.4, 4);
-  let h = drift + mountainRing * (14 + ridgeNoise * 26);
+  const edgeX = Math.max(0, (Math.abs(x) - 135) / 55);
+  const edgeZ = z > 0 ? Math.max(0, (z - 140) / 50) : Math.max(0, (-z - 185) / 45);
+  const rimFactor = Math.min(1, Math.hypot(edgeX, edgeZ));
+  const ridgeNoise = fbm2D(x * 0.045 + 3.1, z * 0.045 + 7.4, 3);
+  let h = drift + rimFactor * rimFactor * (18 + ridgeNoise * 24);
 
-  // Flatten Village Square around origin
-  const villageFlat = gaussian(x, z, 0, 0, 22, 20);
-  h = h * (1 - villageFlat * 0.92);
+  // Flatten Snowfall Mountain Gate entry avenue
+  const gateFlat = gaussian(x, z, 0, 100, 18, 34);
+  h = h * (1 - gateFlat * 0.9);
 
-  // Frozen Lake basin (-26, 20)
-  const lakeMask = gaussian(x, z, LAKE_CENTER[0], LAKE_CENTER[1], 16, 12);
+  // Flatten Christmas Town square
+  const townFlat = gaussian(x, z, TOWN_CENTER[0], TOWN_CENTER[1], 28, 28);
+  h = h * (1 - townFlat * 0.96);
+
+  // Carve Starlight Ice Carnival rink basin (88, 48)
+  const lakeMask = gaussian(x, z, LAKE_CENTER[0], LAKE_CENTER[1], 22, 18);
   if (lakeMask > 0.02) {
-    h = h * (1 - lakeMask) + -0.9 * lakeMask;
+    h = h * (1 - lakeMask) + -0.75 * lakeMask;
   }
 
-  // Castle plateau (44, -36)
-  const castleFlat = gaussian(x, z, CASTLE_CENTER[0], CASTLE_CENTER[1], 16, 16);
-  h = h * (1 - castleFlat * 0.95) + 2.2 * castleFlat;
-
-  // Crystal Cave alcove (-46, -34)
-  const caveFlat = gaussian(x, z, CAVE_CENTER[0], CAVE_CENTER[1], 13, 13);
-  h = h * (1 - caveFlat * 0.9) + 1.4 * caveFlat;
-
-  // Santa's Workshop yard (48, 26)
-  const workshopFlat = gaussian(x, z, WORKSHOP_CENTER[0], WORKSHOP_CENTER[1], 16, 15);
-  h = h * (1 - workshopFlat * 0.95) + 0.8 * workshopFlat;
-
-  // Summit Sanctuary plateau (0, 74)
-  const summitPlateau = gaussian(x, z, SUMMIT_CENTER[0], SUMMIT_CENTER[1], 14, 13);
-  h = h * (1 - summitPlateau) + 11.5 * summitPlateau;
-
-  // Carve smooth walkable Summit Trail ramp over terrain
-  for (let i = 0; i < SUMMIT_TRAIL.length - 1; i++) {
-    const [ax, az, ay] = SUMMIT_TRAIL[i];
-    const [bx, bz, by] = SUMMIT_TRAIL[i + 1];
-    const { dist, t } = distToSegment2D(x, z, ax, az, bx, bz);
-    const blend = 1 - smoothstep(2.8, 6.8, dist);
-    if (blend > 0.001) {
-      const targetY = ay + (by - ay) * t;
-      h = h * (1 - blend) + targetY * blend;
-    }
+  // Flat level courtyard & floor for Enterable Memory Gallery Castle (-85, -90)
+  const castleFlat = gaussian(x, z, CABIN_CENTER[0], CABIN_CENTER[1], 24, 24);
+  h = h * (1 - castleFlat * 0.98) + 0.35 * castleFlat;
+  if (x >= -97 && x <= -73 && z >= -102 && z <= -74) {
+    h = 0.35;
   }
 
-  // Flatten Frozen Lake Pier approach at (-26, 34)
-  const pierFlat = gaussian(x, z, -26, 34, 6, 5);
-  h = h * (1 - pierFlat * 0.85) + 0.35 * pierFlat;
+  // Raise Grand Christmas Palace snowy terrace (0, -165) cleanly via ramp
+  const palacePlateau = gaussian(x, z, PALACE_CENTER[0], PALACE_CENTER[1], 32, 28);
+  h = h * (1 - palacePlateau) + 2.8 * palacePlateau;
+
+  if (z <= -105 && z >= -155 && Math.abs(x) < 18) {
+    const tRamp = smoothstep(-110, -146, z);
+    const xBlend = 1 - smoothstep(6, 18, Math.abs(x));
+    const rampY = tRamp * 2.8;
+    h = h * (1 - xBlend * 0.95) + rampY * (xBlend * 0.95);
+  }
+
+  const path = getPathFactor(x, z);
+  if (path > 0.05 && z > -110 && !(x >= -98 && x <= -72 && z >= -102 && z <= -72)) {
+    const targetRoadY = z < -60 ? smoothstep(-60, -110, z) * 0.25 : 0;
+    h = h * (1 - path * 0.85) + targetRoadY * (path * 0.85);
+  }
 
   return h;
 }
 
-/**
- * Walkable height accounts for the solid frozen ice surface of the Frozen Lake and the arched bridge.
- */
 export function getWalkableHeight(x: number, z: number): number {
-  const terrainY = getTerrainHeight(x, z);
-
-  // Arched wooden bridge spanning the eastern cove of Frozen Lake: from (-14, 24) to (-22, 32)
-  const { dist, t } = distToSegment2D(x, z, -14, 22, -25, 32);
-  if (dist < 1.85) {
-    const arch = Math.sin(t * Math.PI) * 1.45;
-    const bridgeY = 0.25 + arch;
-    if (bridgeY > terrainY) {
-      return bridgeY;
-    }
-  }
-
-  return Math.max(terrainY, ICE_LEVEL);
+  return Math.max(getTerrainHeight(x, z), ICE_LEVEL);
 }
 
 export function isOnFrozenLake(x: number, z: number): boolean {
-  const t = getTerrainHeight(x, z);
-  return t < ICE_LEVEL - 0.05;
+  return getTerrainHeight(x, z) < ICE_LEVEL - 0.04;
 }
 
-export function getZoneAtPosition(x: number, z: number, activeRealm: 'overworld' | 'memory-universe'): ZoneId {
-  if (activeRealm === 'memory-universe') return 'memory-universe';
-  if (Math.hypot(x - SUMMIT_CENTER[0], z - SUMMIT_CENTER[1]) < 16) return 'summit';
-  if (Math.hypot(x - CASTLE_CENTER[0], z - CASTLE_CENTER[1]) < 18) return 'castle';
-  if (Math.hypot(x - CAVE_CENTER[0], z - CAVE_CENTER[1]) < 16) return 'cave';
-  if (Math.hypot(x - WORKSHOP_CENTER[0], z - WORKSHOP_CENTER[1]) < 20) return 'workshop';
-  if (Math.hypot(x - LAKE_CENTER[0], z - LAKE_CENTER[1]) < 18) return 'lake';
-  if (Math.hypot(x, z) < 25) return 'village';
-  return 'forest';
+export function getZoneAtPosition(x: number, z: number): ZoneId {
+  if (Math.hypot(x - PALACE_CENTER[0], z - PALACE_CENTER[1]) < 36) return 'grand-palace';
+  if (Math.hypot(x - CABIN_CENTER[0], z - CABIN_CENTER[1]) < 30) return 'warm-cabin';
+  if (Math.hypot(x - LAKE_CENTER[0], z - LAKE_CENTER[1]) < 34) return 'frozen-lake';
+  if (Math.hypot(x - TOWN_CENTER[0], z - TOWN_CENTER[1]) < 34) return 'christmas-town';
+  if (z > 42 && Math.abs(x) < 42) return 'mountain-gate';
+  return 'pine-forest';
 }
-
-export const WORLD_BOUNDARY_RADIUS = 84;
 
 export const STATIC_CIRCLE_COLLIDERS: CircleCollider[] = [
-  // Giant Village Christmas Tree trunk
-  { id: 'village-tree', x: 0, z: 0, radius: 2.2 },
-  // Giant Summit Christmas Tree trunk
-  { id: 'summit-tree', x: 0, z: 80, radius: 2.4 },
-  // Santa's Sleigh outside workshop
-  { id: 'santa-sleigh', x: 38, z: 33, radius: 2.6 },
+  { id: 'town-tree', x: 0, z: 0, radius: 2.4 },
+  { id: 'palace-tree', x: -12, z: -150, radius: 2.2 },
+  // Center Ice Crystal Fountain, Bell-Toss Booth & Market Stall on Starlight Ice Carnival
+  { id: 'carnival-fountain', x: LAKE_CENTER[0], z: LAKE_CENTER[1], radius: 2.1 },
+  { id: 'carnival-bell-booth', x: 71.5, z: 37.5, radius: 1.55 },
+  { id: 'carnival-market-stall', x: 97.5, z: 36.0, radius: 2.1 },
 ];
 
 export const STATIC_BOX_COLLIDERS: BoxCollider[] = [
-  // Village cottages (around village ring)
-  { id: 'cottage-nw', minX: -18, maxX: -11, minZ: -14, maxZ: -7 },
-  { id: 'cottage-ne', minX: 11, maxX: 18, minZ: -14, maxZ: -7 },
-  { id: 'cottage-sw', minX: -19, maxX: -12, minZ: 4, maxZ: 11 },
-  { id: 'cottage-se', minX: 12, maxX: 19, minZ: 5, maxZ: 12 },
-  { id: 'bakery-n', minX: -4, maxX: 4, minZ: -19, maxZ: -13 },
-  // Castle perimeter walls (leaving south-west gate open!)
-  { id: 'castle-tower-nw', minX: 34, maxX: 38.5, minZ: -46, maxZ: -41.5 },
-  { id: 'castle-tower-ne', minX: 49.5, maxX: 54, minZ: -46, maxZ: -41.5 },
-  { id: 'castle-back-wall', minX: 36, maxX: 52, minZ: -46.5, maxZ: -43.5 },
-  // Workshop walls (south-west entrance open via animated doors!)
-  { id: 'workshop-back', minX: 42, maxX: 56, minZ: 18, maxZ: 20 },
-  { id: 'workshop-east', minX: 54.5, maxX: 56.5, minZ: 19, maxZ: 33 },
-  { id: 'workshop-north-w', minX: 42, maxX: 45, minZ: 19, maxZ: 33 },
+  // Christmas Town Buildings
+  { id: 'town-shop', minX: 11.2, maxX: 18.8, minZ: -1.8, maxZ: 5.8 },
+  { id: 'town-cabin-nw', minX: -19.5, maxX: -12.5, minZ: -9.5, maxZ: -2.5 },
+  { id: 'town-cabin-ne', minX: 12.5, maxX: 19.5, minZ: -15.5, maxZ: -8.5 },
+  { id: 'town-cabin-sw', minX: -18.5, maxX: -11.5, minZ: 7.5, maxZ: 14.5 },
+
+  // Enterable Memory Gallery Castle Walls (-85, -90) with 4.8m open South Archway
+  { id: 'mem-castle-back', minX: -95.8, maxX: -74.2, minZ: -101.4, maxZ: -99.8 },
+  { id: 'mem-castle-left', minX: -95.8, maxX: -94.4, minZ: -101.4, maxZ: -79.8 },
+  { id: 'mem-castle-right', minX: -75.6, maxX: -74.2, minZ: -101.4, maxZ: -79.8 },
+  { id: 'mem-castle-front-l', minX: -95.8, maxX: -87.4, minZ: -81.2, maxZ: -79.8 },
+  { id: 'mem-castle-front-r', minX: -82.6, maxX: -74.2, minZ: -81.2, maxZ: -79.8 },
+
+  // Grand Christmas Palace building body (leaving forecourt at z = -152..-140 wide open)
+  { id: 'grand-palace-body', minX: -15, maxX: 15, minZ: -179, maxZ: -159 },
 ];
 
-/**
- * Resolves circle-vs-circle and circle-vs-AABB collisions for smooth sliding movement.
- */
 export function resolveWorldCollisions(
   x: number,
   z: number,
   playerRadius = 0.65,
-  activeRealm: 'overworld' | 'memory-universe' = 'overworld',
 ): [number, number] {
-  let px = x;
-  let pz = z;
-
-  if (activeRealm === 'memory-universe') {
-    const r = Math.hypot(px, pz);
-    const maxR = 36;
-    if (r > maxR) {
-      px = (px / r) * maxR;
-      pz = (pz / r) * maxR;
-    }
-    return [px, pz];
-  }
-
-  // Keep player inside alpine valley amphitheater
-  const r = Math.hypot(px, pz);
-  if (r > WORLD_BOUNDARY_RADIUS) {
-    px = (px / r) * WORLD_BOUNDARY_RADIUS;
-    pz = (pz / r) * WORLD_BOUNDARY_RADIUS;
-  }
+  let px = Math.max(-135, Math.min(135, x));
+  let pz = Math.max(-182, Math.min(142, z));
 
   for (const c of STATIC_CIRCLE_COLLIDERS) {
     const dx = px - c.x;

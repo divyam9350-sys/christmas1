@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import type { MemoryItemConfig } from '../config/christmasConfig';
 
 const textureCache = new Map<string, THREE.CanvasTexture>();
 
@@ -187,80 +186,4 @@ export function getStoneTexture(repeat = 4): THREE.CanvasTexture {
     }
   }
   return finalizeTexture(key, canvas, repeat, repeat, true);
-}
-
-/**
- * Generates an illuminated museum-grade placeholder artwork texture when no photoUrl is supplied.
- */
-export function createMemoryPlaceholderTexture(memory: MemoryItemConfig): THREE.CanvasTexture {
-  const key = `mem-placeholder-${memory.id}`;
-  if (textureCache.has(key)) return textureCache.get(key)!;
-
-  const w = 640;
-  const h = 480;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-
-  const palettes: Record<MemoryItemConfig['placeholderMotif'], [string, string, string]> = {
-    stars: ['#0c132c', '#1f3564', '#ffd88a'],
-    lanterns: ['#1c0f1d', '#542038', '#ffba69'],
-    snowglobe: ['#0c2233', '#1d4d6b', '#a8ecff'],
-    aurora: ['#081d26', '#11474b', '#7affc2'],
-    hearth: ['#261010', '#61251d', '#ffcf86'],
-    crown: ['#18102b', '#412869', '#f7d68d'],
-  };
-  const [c1, c2, accent] = palettes[memory.placeholderMotif];
-
-  const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, c1);
-  bg.addColorStop(1, c2);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
-
-  // Twinkling stars
-  for (let i = 0; i < 90; i++) {
-    const sx = Math.random() * w;
-    const sy = Math.random() * h * 0.72;
-    const r = 0.6 + Math.random() * 1.8;
-    ctx.fillStyle = `rgba(255, 250, 235, ${0.35 + Math.random() * 0.65})`;
-    ctx.beginPath();
-    ctx.arc(sx, sy, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Soft glowing halo
-  const halo = ctx.createRadialGradient(w / 2, h * 0.44, 10, w / 2, h * 0.44, 150);
-  halo.addColorStop(0, `${accent}66`);
-  halo.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, w, h);
-
-  // Delicate decorative border
-  ctx.strokeStyle = `${accent}88`;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(20, 20, w - 40, h - 40);
-
-  // Category pill
-  ctx.fillStyle = accent;
-  ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(memory.subtitle.toUpperCase(), w / 2, 74);
-
-  // Title
-  ctx.fillStyle = '#fff9f0';
-  ctx.font = '600 28px "Cinzel", serif';
-  ctx.fillText(memory.title, w / 2, h * 0.46);
-
-  // Editable prompt hint
-  ctx.fillStyle = 'rgba(255,245,230,0.75)';
-  ctx.font = 'italic 19px "Cormorant Garamond", serif';
-  ctx.fillText('Editable Photo Frame — Add Your Photo in christmasConfig.ts', w / 2, h * 0.56);
-
-  ctx.fillStyle = accent;
-  ctx.font = '500 16px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(memory.dateLabel, w / 2, h - 52);
-
-  return finalizeTexture(key, canvas, 1, 1, true);
 }

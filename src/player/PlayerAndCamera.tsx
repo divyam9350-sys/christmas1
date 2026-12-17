@@ -1,41 +1,42 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { christmasConfig } from '../config/christmasConfig';
 import { soundEngine } from '../audio/SoundEngine';
+import { GOLDEN_BELLS } from '../config/christmasConfig';
 import { useGameStore, type InteractionTarget } from '../state/useGameStore';
 import {
-  CASTLE_CENTER,
+  LAKE_CENTER,
+  MEMORY_CASTLE_CENTER,
+  SPAWN_POINT,
   STATIC_CIRCLE_COLLIDERS,
-  SUMMIT_CENTER,
-  WORKSHOP_CENTER,
   getTerrainHeight,
   getWalkableHeight,
   getZoneAtPosition,
+  isInsideMemoryCastle,
   isOnFrozenLake,
   resolveWorldCollisions,
 } from '../world/terrainMath';
-import { getMemoryFrameLayout } from '../world/memoryLayout';
-import { GIFT_POSITION, SANTA_POSITION } from '../world/MountainSummit';
-import { FemaleCharacter } from './FemaleCharacter';
-import { activeSleighWorldPos } from '../world/FlyingSleighCutscene';
+import { ARRIVAL_DURATION, PALACE_GIFT_POS, PALACE_SANTA_BASE } from '../world/GrandPalaceFinale';
+import { CASTLE_WALL_SLOTS } from '../world/MemoryGalleryCastle';
+import { HOLIDAY_CUTOUTS } from '../world/HolidayCutouts';
+import { BELL_TOSS_POS, LANTERN_PIER_POS } from '../world/StarlightIceCarnival';
+import { FemaleCharacter, type PlayerEmoteMode } from './FemaleCharacter';
+import { registerSnowFootprint } from './SnowFootprints';
+import { stepCameraAutoAlign } from './cameraFollowMath';
 
 export function PlayerAndCamera() {
   const { camera, gl } = useThree();
 
   const phase = useGameStore((s) => s.phase);
-  const realm = useGameStore((s) => s.realm);
-  const collectedQuestIds = useGameStore((s) => s.collectedQuestIds);
-  const activeMemory = useGameStore((s) => s.activeMemory);
+  const activeShot = useGameStore((s) => s.activeShot);
   const teleportTarget = useGameStore((s) => s.teleportTarget);
   const teleportHeading = useGameStore((s) => s.teleportHeading);
-  const workshopDoorOpen = useGameStore((s) => s.workshopDoorOpen);
-  const playerEmote = useGameStore((s) => s.playerEmote);
-  const activeRomanticScene = useGameStore((s) => s.activeRomanticScene);
 
   const playerGroupRef = useRef<THREE.Group>(null);
 
-  const posRef = useRef(new THREE.Vector3(0, getWalkableHeight(0, 12), 12));
+  const posRef = useRef(
+    new THREE.Vector3(SPAWN_POINT[0], getWalkableHeight(SPAWN_POINT[0], SPAWN_POINT[2]), SPAWN_POINT[2]),
+  );
   const velXZRef = useRef(new THREE.Vector2(0, 0));
   const velYRef = useRef(0);
   const groundedRef = useRef(true);
@@ -44,22 +45,69 @@ export function PlayerAndCamera() {
   const walkPhaseRef = useRef(0);
   const lastStepSignRef = useRef(1);
 
+  const emoteTimerRef = useRef(0);
+  const [activeEmote, setActiveEmote] = useState<PlayerEmoteMode>('none');
+  const lastPunchSignalRef = useRef(0);
+  const lastEmoteSeqRef = useRef(0);
+  const traumaRef = useRef(0);
+
   const [animState, setAnimState] = useState({ speedRatio: 0, isGrounded: true, turnLean: 0 });
   const animReportTimer = useRef(0);
 
-  // Orbit camera spherical coordinates
+  // Third-person orbit camera state
   const camYawRef = useRef(0);
   const camPitchRef = useRef(0.28);
   const camDistRef = useRef(6.4);
-  const camPosSmooth = useRef(new THREE.Vector3(0, 6, 20));
-  const camLookSmooth = useRef(new THREE.Vector3(0, 2, 0));
+  const camPosSmooth = useRef(new THREE.Vector3(0, 6, 134));
+  const camLookSmooth = useRef(new THREE.Vector3(0, 2, 118));
+
+  const assetsReady = useGameStore((s) => s.assetsReady);
+  const punchSignal = useGameStore((s) => s.punchSignal);
+  const emoteRequest = useGameStore((s) => s.emoteRequest);
 
   const keysRef = useRef<Record<string, boolean>>({});
   const draggingRef = useRef(false);
   const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const introTimeRef = useRef(0);
+  const manualLookCooldownRef = useRef(0);
+  const alignSettleTimerRef = useRef(0);
+  const transformReportTimerRef = useRef(0);
+  const lastBroadcastPosRef = useRef(
+    new THREE.Vector3(SPAWN_POINT[0], SPAWN_POINT[1], SPAWN_POINT[2]),
+  );
+  const lastBroadcastHeadingRef = useRef(Math.PI);
+  const titleTimeRef = useRef(0);
+  const autoStartHandledRef = useRef(false);
 
-  const memoryNodes = useMemo(() => getMemoryFrameLayout(), []);
+  useEffect(() => {
+    if (punchSignal > 0) {
+      traumaRef.current = 1.0;
+    }
+  }, [punchSignal]);
+
+  useEffect(() => {
+    if (!emoteRequest) return;
+    const durations: Record<typeof emoteRequest.mode, number> = {
+      dance: 3.6,
+      kiss: 3.2,
+      twirl: 3.4,
+      wave: 3.0,
+      recoil: 1.05,
+      throw: 0.9,
+    };
+    emoteTimerRef.current = durations[emoteRequest.mode];
+    setActiveEmote(emoteRequest.mode);
+  }, [emoteRequest]);
+
+  // Automated / direct-link ?autostart=1 support
+  useEffect(() => {
+    if (autoStartHandledRef.current || !assetsReady || phase !== 'title') return;
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('autostart') === '1') {
+      autoStartHandledRef.current = true;
+      soundEngine.init();
+      soundEngine.setZone('mountain-gate');
+      useGameStore.getState().setPhase('playing');
+    }
+  }, [assetsReady, phase]);
 
   useEffect(() => {
     if (!teleportTarget) return;
@@ -72,6 +120,8 @@ export function PlayerAndCamera() {
       headingRef.current = teleportHeading;
       camYawRef.current = teleportHeading + Math.PI;
       camPitchRef.current = 0.26;
+      manualLookCooldownRef.current = 0;
+      alignSettleTimerRef.current = 0;
       const horiz = Math.cos(camPitchRef.current) * camDistRef.current;
       const vert = Math.sin(camPitchRef.current) * camDistRef.current + 1.5;
       camPosSmooth.current.set(
@@ -84,45 +134,101 @@ export function PlayerAndCamera() {
     useGameStore.getState().clearTeleport();
   }, [teleportTarget, teleportHeading]);
 
+  const startTimedEmote = (mode: PlayerEmoteMode, duration: number) => {
+    emoteTimerRef.current = duration;
+    setActiveEmote(mode);
+  };
+
   const triggerInteraction = () => {
     const store = useGameStore.getState();
-    if (store.phase !== 'playing' || store.activeQuestModal) return;
+    if (store.phase !== 'playing') return;
+    if (store.showGallery || store.showMap || store.showTownNote || store.showSettings) {
+      return;
+    }
     const target = store.nearbyInteraction;
     if (!target) return;
 
-    if (target.kind === 'quest') {
+    if (target.kind === 'town-note') {
       soundEngine.playMagicChime();
-      store.collectQuest(target.id);
-    } else if (target.kind === 'door') {
-      soundEngine.playDoorCreak();
-      store.toggleWorkshopDoor();
-    } else if (target.kind === 'portal') {
-      soundEngine.playPortalWhoosh();
-      store.setRealm(store.realm === 'overworld' ? 'memory-universe' : 'overworld');
-    } else if (target.kind === 'memory') {
-      const node = memoryNodes.find((n) => n.memory.id === target.id);
-      if (node) {
-        soundEngine.playMagicChime();
-        store.openMemory(node.memory);
+      store.setShowTownNote(true);
+    } else if (target.kind === 'gallery') {
+      soundEngine.playMagicChime();
+      store.openGallery(target.memoryIndex ?? 0);
+    } else if (target.kind === 'cutout') {
+      soundEngine.playCameraShutter();
+      store.triggerCutoutFlash();
+      if (target.posePosition) {
+        posRef.current.set(target.posePosition[0], target.posePosition[1], target.posePosition[2]);
+        velXZRef.current.set(0, 0);
       }
-    } else if (target.kind === 'santa') {
+      if (target.poseHeading !== undefined) {
+        headingRef.current = target.poseHeading;
+      }
+      manualLookCooldownRef.current = 3.2;
+      alignSettleTimerRef.current = 0;
+      startTimedEmote('wave', 3.0);
+      store.showToast(`Photo Snapshot! ${target.label}`);
+    } else if (target.kind === 'golden-bell') {
+      soundEngine.playGiftFanfare();
+      store.collectBell(target.id);
+      const count = store.collectedBells.includes(target.id)
+        ? store.collectedBells.length
+        : store.collectedBells.length + 1;
+      store.showToast(`Golden Bell Collected! (${count}/${GOLDEN_BELLS.length})`);
+    } else if (target.kind === 'lantern') {
       soundEngine.playMagicChime();
-      if (!store.skyArrivalDone) {
-        store.startSkyArrivalCutscene();
+      store.releaseLantern();
+      store.showToast(`Sky Lantern #${store.lanternsReleased + 1} floating into the stars!`);
+    } else if (target.kind === 'bell-toss') {
+      startTimedEmote('throw', 0.55);
+      const { nextScore, justBroke } = store.throwCarnivalSnowball();
+      if (justBroke) {
+        soundEngine.playBellShatter();
+        traumaRef.current = 0.65;
       } else {
-        store.startSantaDialogue();
+        soundEngine.playBellHit(nextScore / 100);
+        store.showToast(`Snowball Bullseye! Score: ${nextScore} / 100`);
       }
+    } else if (target.kind === 'bell-reset') {
+      soundEngine.playMagicChime();
+      store.resetCarnivalGame();
+      store.showToast('New Holiday Bell hung! Throw snowballs to test your aim!');
+    } else if (target.kind === 'cocoa-stall') {
+      soundEngine.playMagicChime();
+      startTimedEmote('wave', 2.4);
+      store.showToast('Warm Hot Cocoa & Winter Treats from the Carnival Market!');
+    } else if (target.kind === 'lake-dance') {
+      soundEngine.playMagicChime();
+      startTimedEmote('twirl', 3.8);
+      store.showToast('Figure-skating twirl at the Starlight Ice Carnival!');
+    } else if (target.kind === 'palace-reunion') {
+      soundEngine.playPortalWhoosh();
+      store.startPalaceReunion();
     } else if (target.kind === 'gift') {
       soundEngine.playGiftFanfare();
-      store.openChristmasWish();
+      store.openWishReveal();
     }
   };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        document.activeElement &&
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)
+      ) {
+        return;
+      }
       keysRef.current[e.code] = true;
       if (e.code === 'KeyE') {
         triggerInteraction();
+      } else if (e.code === 'Digit1') {
+        useGameStore.getState().requestEmote('dance');
+      } else if (e.code === 'Digit2') {
+        useGameStore.getState().requestEmote('kiss');
+      } else if (e.code === 'Digit3') {
+        useGameStore.getState().requestEmote('twirl');
+      } else if (e.code === 'Digit4') {
+        useGameStore.getState().requestEmote('wave');
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -141,6 +247,10 @@ export function PlayerAndCamera() {
       const dx = e.clientX - lastPointerRef.current.x;
       const dy = e.clientY - lastPointerRef.current.y;
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+        manualLookCooldownRef.current = 1.6;
+        alignSettleTimerRef.current = 0;
+      }
       camYawRef.current -= dx * 0.0065;
       camPitchRef.current = THREE.MathUtils.clamp(camPitchRef.current + dy * 0.005, 0.08, 1.05);
     };
@@ -148,7 +258,7 @@ export function PlayerAndCamera() {
       draggingRef.current = false;
     };
     const onWheel = (e: WheelEvent) => {
-      camDistRef.current = THREE.MathUtils.clamp(camDistRef.current + e.deltaY * 0.005, 3.6, 13);
+      camDistRef.current = THREE.MathUtils.clamp(camDistRef.current + e.deltaY * 0.005, 3.4, 14);
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -166,88 +276,89 @@ export function PlayerAndCamera() {
       window.removeEventListener('pointerup', onPointerUp);
       dom.removeEventListener('wheel', onWheel);
     };
-  }, [gl.domElement, memoryNodes]);
+  }, [gl.domElement]);
 
   useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
     const store = useGameStore.getState();
 
-    // 1. CINEMATIC INTRO FLYOVER CAMERA
-    if (phase === 'intro-dark' || phase === 'intro-flyover' || phase === 'intro-title') {
-      introTimeRef.current += delta;
-      const it = introTimeRef.current;
-      const angle = it * 0.14;
-      const radius = 54 - Math.min(24, it * 1.3);
-      const camX = Math.sin(angle) * radius;
-      const camZ = Math.cos(angle) * radius;
-      const camY = Math.max(getTerrainHeight(camX, camZ) + 7, 23 - Math.min(10, it * 0.55));
+    // 1. TITLE SCREEN FLYOVER OVER WINTER KINGDOM
+    if (phase === 'title') {
+      titleTimeRef.current += delta;
+      const it = titleTimeRef.current;
+      const angle = it * 0.12;
+      const camX = Math.sin(angle) * 58;
+      const camZ = -35 + Math.cos(angle) * 65;
+      const camY = Math.max(getTerrainHeight(camX, camZ) + 10, 24);
       camera.position.set(camX, camY, camZ);
-      camera.lookAt(0, 6 + Math.sin(it * 0.25) * 2, 12);
+      camera.lookAt(0, 6, -45);
       return;
     }
 
-    // 2. SKY ARRIVAL CUTSCENE (Santa Divyam flying from the sky!)
-    if (phase === 'sky-arrival') {
-      // Position Priiiii cleanly facing up toward the sky & summit tree
-      posRef.current.set(0, 11.5, 69.2);
-      headingRef.current = 0;
-      if (playerGroupRef.current) {
-        playerGroupRef.current.position.copy(posRef.current);
-        playerGroupRef.current.rotation.y = 0;
-      }
+    // 2. GRAND PALACE INTERACTIVE MOVIE REUNION & WISH REVEAL
+    if (phase === 'cinema-reunion' || phase === 'wish-reveal') {
+      const palaceY = getWalkableHeight(PALACE_SANTA_BASE[0], PALACE_SANTA_BASE[2]);
+      const baseZ = PALACE_SANTA_BASE[2];
 
-      const targetCam = new THREE.Vector3(6.8, 15.2, 62.5);
-      camPosSmooth.current.lerp(targetCam, delta * 2.5);
-      camLookSmooth.current.lerp(activeSleighWorldPos, delta * 4.5);
-      camera.position.copy(camPosSmooth.current);
-      camera.lookAt(camLookSmooth.current);
-      return;
-    }
-
-    // 3. ROMANTIC COUPLE SCENES (Dance / Kiss / Embrace / Sleigh Ride)
-    if (phase === 'romantic-scene' && activeRomanticScene) {
-      if (activeRomanticScene === 'sleigh-ride') {
-        const camOffset = new THREE.Vector3(6.5, 3.2, -5.5).add(activeSleighWorldPos);
-        camPosSmooth.current.lerp(camOffset, delta * 3.5);
-        camLookSmooth.current.lerp(activeSleighWorldPos, delta * 5.0);
-        camera.position.copy(camPosSmooth.current);
-        camera.lookAt(camLookSmooth.current);
-        return;
-      }
-
-      if (activeRomanticScene === 'dance') {
-        const spin = t * 1.1;
-        const radius = 0.42;
-        posRef.current.set(
-          -Math.sin(spin) * radius,
-          11.5,
-          73.2 - Math.cos(spin) * radius,
-        );
+      if (phase === 'wish-reveal' || activeShot === 'arrival') {
+        posRef.current.set(0, palaceY, -144.8);
+        headingRef.current = Math.PI;
+        const flying = phase === 'cinema-reunion' && store.arrivalElapsed < ARRIVAL_DURATION;
+        if (flying) {
+          const p = Math.min(1, store.arrivalElapsed / ARRIVAL_DURATION);
+          const ease = 1 - Math.pow(1 - p, 2);
+          const sleighY = palaceY + Math.pow(1 - p, 2.2) * 18;
+          const sleighX = THREE.MathUtils.lerp(16, 0, ease);
+          const sleighZ = THREE.MathUtils.lerp(-180, -150, ease);
+          const targetCam = new THREE.Vector3(6.2, palaceY + 3.2, -139.5);
+          camPosSmooth.current.lerp(targetCam, delta * 3.5);
+          camLookSmooth.current.lerp(new THREE.Vector3(sleighX, sleighY + 1.1, sleighZ), delta * 4.5);
+        } else {
+          const targetCam = new THREE.Vector3(4.2, palaceY + 2.2, -142.2);
+          const lookAt = new THREE.Vector3(0, palaceY + 1.4, -149.2);
+          camPosSmooth.current.lerp(targetCam, delta * 3.0);
+          camLookSmooth.current.lerp(lookAt, delta * 3.6);
+        }
+      } else if (activeShot === 'dance') {
+        const spin = t * 1.05;
+        const radius = 0.36;
+        posRef.current.set(-Math.sin(spin) * radius, palaceY, baseZ - Math.cos(spin) * radius);
         headingRef.current = spin;
         const orbitCam = new THREE.Vector3(
-          Math.sin(t * 0.45) * 4.4,
-          13.6,
-          73.2 + Math.cos(t * 0.45) * 4.4,
+          Math.sin(t * 0.4) * 4.2,
+          palaceY + 2.0,
+          baseZ + Math.cos(t * 0.4) * 4.2,
         );
         camPosSmooth.current.lerp(orbitCam, delta * 3.2);
-        camLookSmooth.current.lerp(new THREE.Vector3(0, 12.8, 73.2), delta * 4.5);
-      } else if (activeRomanticScene === 'kiss') {
-        posRef.current.set(0, 11.5, 72.65);
+        camLookSmooth.current.lerp(new THREE.Vector3(0, palaceY + 1.25, baseZ), delta * 4.5);
+      } else if (activeShot === 'dip') {
+        posRef.current.set(0, palaceY, baseZ - 0.14);
+        headingRef.current = 0;
+        const dipCam = new THREE.Vector3(
+          Math.sin(t * 0.28) * 2.25,
+          palaceY + 1.38,
+          baseZ + Math.cos(t * 0.28) * 1.5,
+        );
+        camPosSmooth.current.lerp(dipCam, delta * 3.2);
+        camLookSmooth.current.lerp(new THREE.Vector3(0, palaceY + 1.08, baseZ), delta * 5.0);
+      } else if (activeShot === 'kiss') {
+        // Priiiii stands at z = baseZ - 0.19 facing +Z (0.38m face-to-face kiss spacing)
+        posRef.current.set(0, palaceY, baseZ - 0.19);
         headingRef.current = 0;
         const kissCam = new THREE.Vector3(
-          Math.sin(t * 0.35) * 2.2,
-          13.05,
-          72.9 + Math.cos(t * 0.35) * 2.2,
+          Math.cos(t * 0.25) * 1.55,
+          palaceY + 1.44,
+          baseZ + Math.sin(t * 0.25) * 0.45,
         );
-        camPosSmooth.current.lerp(kissCam, delta * 3.0);
-        camLookSmooth.current.lerp(new THREE.Vector3(0, 12.9, 72.95), delta * 5.0);
-      } else if (activeRomanticScene === 'embrace') {
-        posRef.current.set(0.24, 11.5, 73.0);
-        headingRef.current = 0.15;
-        const embCam = new THREE.Vector3(2.4, 13.1, 69.8);
+        camPosSmooth.current.lerp(kissCam, delta * 3.5);
+        camLookSmooth.current.lerp(new THREE.Vector3(0, palaceY + 1.42, baseZ), delta * 5.5);
+      } else if (activeShot === 'embrace') {
+        posRef.current.set(0.24, palaceY, baseZ);
+        headingRef.current = 0.08;
+        const embCam = new THREE.Vector3(2.2, palaceY + 1.65, baseZ + 3.6);
         camPosSmooth.current.lerp(embCam, delta * 3.0);
-        camLookSmooth.current.lerp(new THREE.Vector3(0, 13.2, 73.5), delta * 4.5);
+        camLookSmooth.current.lerp(new THREE.Vector3(0, palaceY + 1.3, baseZ - 1.5), delta * 4.5);
       }
 
       if (playerGroupRef.current) {
@@ -259,50 +370,26 @@ export function PlayerAndCamera() {
       return;
     }
 
-    // 4. MEMORY FOCUS CINEMATIC CAMERA
-    if (phase === 'memory-focus' && activeMemory) {
-      const node = memoryNodes.find((n) => n.memory.id === activeMemory.id);
-      if (node) {
-        const [fx, fy, fz] = node.position;
-        const forwardX = Math.sin(node.rotationY);
-        const forwardZ = Math.cos(node.rotationY);
-        const targetCam = new THREE.Vector3(fx + forwardX * 4.4, fy + 0.15, fz + forwardZ * 4.4);
-        const targetLook = new THREE.Vector3(fx, fy, fz);
-        camPosSmooth.current.lerp(targetCam, delta * 4);
-        camLookSmooth.current.lerp(targetLook, delta * 5);
-        camera.position.copy(camPosSmooth.current);
-        camera.lookAt(camLookSmooth.current);
-      }
-      return;
-    }
-
-    // 5. SANTA DIALOGUE / WISH REVEAL CINEMATIC CAMERA
-    if (phase === 'santa-dialogue' || phase === 'wish-reveal') {
-      posRef.current.set(0, 11.5, 71.2);
-      headingRef.current = 0;
-      if (playerGroupRef.current) {
-        playerGroupRef.current.position.copy(posRef.current);
-        playerGroupRef.current.rotation.y = 0;
-      }
-      const targetCam = new THREE.Vector3(3.8, 13.5, 68.8);
-      const midPoint = new THREE.Vector3(0, 12.9, 73.2);
-      camPosSmooth.current.lerp(targetCam, delta * 2.6);
-      camLookSmooth.current.lerp(midPoint, delta * 3.2);
-      camera.position.copy(camPosSmooth.current);
-      camera.lookAt(camLookSmooth.current);
-      return;
-    }
-
-    // 6. SMOOTH THIRD-PERSON PLAYER LOCOMOTION (playing)
+    // 3. THIRD-PERSON EXPLORATION + AUTO-GUIDE WALKING
     const keys = keysRef.current;
     const lookDelta = store.consumeMobileLookDelta();
     if (lookDelta.x !== 0 || lookDelta.y !== 0) {
       camYawRef.current -= lookDelta.x * 0.008;
       camPitchRef.current = THREE.MathUtils.clamp(camPitchRef.current + lookDelta.y * 0.006, 0.08, 1.05);
+      manualLookCooldownRef.current = 1.6;
+      alignSettleTimerRef.current = 0;
     }
 
-    if (keys['KeyQ'] || keys['ArrowLeft']) camYawRef.current += 1.9 * delta;
-    if (keys['KeyR'] || keys['ArrowRight']) camYawRef.current -= 1.9 * delta;
+    if (keys['KeyQ'] || keys['ArrowLeft']) {
+      camYawRef.current += 1.9 * delta;
+      manualLookCooldownRef.current = 1.6;
+      alignSettleTimerRef.current = 0;
+    }
+    if (keys['KeyR'] || keys['ArrowRight']) {
+      camYawRef.current -= 1.9 * delta;
+      manualLookCooldownRef.current = 1.6;
+      alignSettleTimerRef.current = 0;
+    }
 
     let inputForward = 0;
     let inputRight = 0;
@@ -316,22 +403,50 @@ export function PlayerAndCamera() {
       inputForward += store.mobileMoveInput.y;
     }
 
-    const modalOpen = Boolean(store.activeQuestModal) || store.showSettings || store.showMap || store.showQuestLog;
+    const modalOpen =
+      store.showGallery || store.showMap || store.showTownNote || store.showSettings;
+
     if (modalOpen) {
       inputForward = 0;
       inputRight = 0;
     }
 
-    const inputMag = Math.min(1, Math.hypot(inputForward, inputRight));
-    const isRunning = (keys['ShiftLeft'] || keys['ShiftRight'] || inputMag > 0.88) && inputMag > 0.1;
-    const maxSpeed = isRunning ? 10.6 : 6.0;
+    const hasManualInput = Math.hypot(inputForward, inputRight) > 0.05;
+    if (hasManualInput && store.autoWalkTarget) {
+      store.setAutoWalkTarget(null);
+    }
+
+    if (store.punchSignal > lastPunchSignalRef.current) {
+      lastPunchSignalRef.current = store.punchSignal;
+      traumaRef.current = 1.0;
+      startTimedEmote('recoil', 0.95);
+    }
+
+    if (store.emoteRequest && store.emoteRequest.seq > lastEmoteSeqRef.current) {
+      lastEmoteSeqRef.current = store.emoteRequest.seq;
+      if (!hasManualInput) {
+        soundEngine.playMagicChime();
+        startTimedEmote(store.emoteRequest.mode, 3.2);
+      }
+    }
+
+    if (emoteTimerRef.current > 0) {
+      emoteTimerRef.current -= delta;
+      if (emoteTimerRef.current <= 0 || hasManualInput) {
+        emoteTimerRef.current = 0;
+        setActiveEmote('none');
+      }
+    }
 
     let targetVelX = 0;
     let targetVelZ = 0;
+    let desiredHeading: number | null = null;
 
-    if (inputMag > 0.05) {
-      // Clear active solo emote when moving
-      if (store.playerEmote !== 'none') store.setPlayerEmote('none');
+    if (hasManualInput) {
+      const inputMag = Math.min(1, Math.hypot(inputForward, inputRight));
+      const isRunning = Boolean(keys['ShiftLeft'] || keys['ShiftRight']) && inputMag > 0.1;
+      // Calibrated relaxed stroll walk (3.1 m/s) vs energetic Shift-run (7.8 m/s)
+      const maxSpeed = isRunning ? 7.8 : 3.1;
 
       const camForwardX = -Math.sin(camYawRef.current);
       const camForwardZ = -Math.cos(camYawRef.current);
@@ -346,34 +461,71 @@ export function PlayerAndCamera() {
 
       targetVelX = nx * maxSpeed * inputMag;
       targetVelZ = nz * maxSpeed * inputMag;
+      desiredHeading = Math.atan2(nx, nz);
+    } else if (store.autoWalkTarget && !modalOpen) {
+      const [ax, az] = store.autoWalkTarget;
+      const dx = ax - posRef.current.x;
+      const dz = az - posRef.current.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 2.2) {
+        store.setAutoWalkTarget(null);
+      } else {
+        const nx = dx / dist;
+        const nz = dz / dist;
+        const autoSpeed = dist > 14 ? 7.2 : 3.4;
+        targetVelX = nx * autoSpeed;
+        targetVelZ = nz * autoSpeed;
+        desiredHeading = Math.atan2(nx, nz);
+      }
+    }
 
-      const targetHeading = Math.atan2(nx, nz);
-      let diff = targetHeading - headingRef.current;
+    if (desiredHeading !== null) {
+      let diff = desiredHeading - headingRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      turnLeanRef.current = THREE.MathUtils.lerp(turnLeanRef.current, THREE.MathUtils.clamp(diff, -0.8, 0.8), delta * 10);
-      headingRef.current += diff * Math.min(1, delta * 11);
+      turnLeanRef.current = THREE.MathUtils.lerp(
+        turnLeanRef.current,
+        THREE.MathUtils.clamp(diff, -0.8, 0.8),
+        delta * 10,
+      );
+      headingRef.current += diff * Math.min(1, delta * 10);
     } else {
       turnLeanRef.current = THREE.MathUtils.lerp(turnLeanRef.current, 0, delta * 10);
     }
 
-    // Smooth acceleration & momentum deceleration
-    const accel = inputMag > 0.05 ? 11.5 : 14.0;
+    if (!modalOpen) {
+      const align = stepCameraAutoAlign({
+        delta,
+        camYaw: camYawRef.current,
+        playerHeading: headingRef.current,
+        inputForward,
+        inputRight,
+        isAutoWalking: Boolean(store.autoWalkTarget),
+        isDraggingCamera: draggingRef.current,
+        manualLookCooldown: manualLookCooldownRef.current,
+        alignSettleTimer: alignSettleTimerRef.current,
+      });
+      camYawRef.current = align.nextCamYaw;
+      manualLookCooldownRef.current = align.nextManualLookCooldown;
+      alignSettleTimerRef.current = align.nextAlignSettleTimer;
+    }
+
+    const accel = desiredHeading !== null ? 10.5 : 14.0;
     velXZRef.current.x = THREE.MathUtils.lerp(velXZRef.current.x, targetVelX, Math.min(1, delta * accel));
     velXZRef.current.y = THREE.MathUtils.lerp(velXZRef.current.y, targetVelZ, Math.min(1, delta * accel));
 
     const speed = velXZRef.current.length();
-    if (speed > 0.05) {
+    if (speed > 0.04) {
       const nextX = posRef.current.x + velXZRef.current.x * delta;
       const nextZ = posRef.current.z + velXZRef.current.y * delta;
-      const [resolvedX, resolvedZ] = resolveWorldCollisions(nextX, nextZ, 0.65, realm);
+      const [resolvedX, resolvedZ] = resolveWorldCollisions(nextX, nextZ, 0.65);
       posRef.current.x = resolvedX;
       posRef.current.z = resolvedZ;
     }
 
     const mobileJump = store.consumeMobileJump();
     if ((keys['Space'] || mobileJump) && groundedRef.current && !modalOpen) {
-      velYRef.current = 7.8;
+      velYRef.current = 7.6;
       groundedRef.current = false;
     }
 
@@ -381,11 +533,8 @@ export function PlayerAndCamera() {
       triggerInteraction();
     }
 
-    const groundY =
-      realm === 'memory-universe'
-        ? 0.05
-        : getWalkableHeight(posRef.current.x, posRef.current.z);
-
+    const groundY = getWalkableHeight(posRef.current.x, posRef.current.z);
+    const wasGrounded = groundedRef.current;
     velYRef.current -= 20.5 * delta;
     posRef.current.y += velYRef.current * delta;
     if (posRef.current.y <= groundY) {
@@ -399,38 +548,75 @@ export function PlayerAndCamera() {
       playerGroupRef.current.rotation.y = headingRef.current;
     }
 
-    const speedRatio = Math.min(1, speed / 10.6);
-    if (speed > 0.4 && groundedRef.current) {
-      walkPhaseRef.current += delta * (speedRatio > 0.72 ? 12.5 : 8.4);
+    const speedRatio = Math.min(1, speed / 7.8);
+    const onIce = isOnFrozenLake(posRef.current.x, posRef.current.z);
+    const inCastle = isInsideMemoryCastle(posRef.current.x, posRef.current.z);
+
+    if (!wasGrounded && groundedRef.current) {
+      soundEngine.playFootstep(onIce);
+      if (!onIce && !inCastle) {
+        registerSnowFootprint(posRef.current.x, posRef.current.y, posRef.current.z, headingRef.current, true);
+        registerSnowFootprint(posRef.current.x, posRef.current.y, posRef.current.z, headingRef.current, false);
+      }
+    }
+
+    if (speed > 0.35 && groundedRef.current) {
+      walkPhaseRef.current += delta * (speedRatio > 0.72 ? 11.2 : 6.4);
       const sign = Math.sin(walkPhaseRef.current) >= 0 ? 1 : -1;
       if (sign !== lastStepSignRef.current) {
         lastStepSignRef.current = sign;
-        const onIce = realm === 'memory-universe' || isOnFrozenLake(posRef.current.x, posRef.current.z);
         soundEngine.playFootstep(onIce);
+        if (!onIce && !inCastle) {
+          registerSnowFootprint(
+            posRef.current.x,
+            posRef.current.y,
+            posRef.current.z,
+            headingRef.current,
+            sign > 0,
+          );
+        }
       }
     }
 
     animReportTimer.current += delta;
-    if (animReportTimer.current > 0.04) {
+    if (animReportTimer.current > 0.05) {
       animReportTimer.current = 0;
-      setAnimState({
-        speedRatio: speed < 0.25 ? 0 : speedRatio,
-        isGrounded: groundedRef.current,
-        turnLean: turnLeanRef.current,
+      const nextSpeedRatio = speed < 0.2 ? 0 : speedRatio;
+      const nextGrounded = groundedRef.current;
+      const nextTurnLean = turnLeanRef.current;
+      setAnimState((prev) => {
+        if (
+          Math.abs(prev.speedRatio - nextSpeedRatio) < 0.03 &&
+          prev.isGrounded === nextGrounded &&
+          Math.abs(prev.turnLean - nextTurnLean) < 0.05
+        ) {
+          return prev;
+        }
+        return {
+          speedRatio: nextSpeedRatio,
+          isGrounded: nextGrounded,
+          turnLean: nextTurnLean,
+        };
       });
     }
 
-    // 7. THIRD-PERSON CAMERA WITH TERRAIN & OBSTACLE COLLISION
-    const dist = camDistRef.current;
-    const horiz = Math.cos(camPitchRef.current) * dist;
-    const vert = Math.sin(camPitchRef.current) * dist + 1.5;
+    // Third-person camera follow (tightened cleanly inside Memory Gallery Castle)
+    const effectiveDist = inCastle ? Math.min(camDistRef.current, 4.0) : camDistRef.current;
+    const horiz = Math.cos(camPitchRef.current) * effectiveDist;
+    const vert = Math.sin(camPitchRef.current) * effectiveDist + 1.45;
     let desiredCamX = posRef.current.x + Math.sin(camYawRef.current) * horiz;
     let desiredCamZ = posRef.current.z + Math.cos(camYawRef.current) * horiz;
-    let desiredCamY = posRef.current.y + vert;
+    let desiredCamY = Math.max(
+      posRef.current.y + vert,
+      getWalkableHeight(desiredCamX, desiredCamZ) + 0.85,
+    );
 
-    if (realm === 'overworld') {
-      const camGround = getWalkableHeight(desiredCamX, desiredCamZ);
-      desiredCamY = Math.max(desiredCamY, camGround + 0.9);
+    if (inCastle) {
+      const floorY = getTerrainHeight(MEMORY_CASTLE_CENTER[0], MEMORY_CASTLE_CENTER[1]);
+      desiredCamX = THREE.MathUtils.clamp(desiredCamX, -93.8, -76.2);
+      desiredCamZ = THREE.MathUtils.clamp(desiredCamZ, -99.0, -81.2);
+      desiredCamY = Math.min(desiredCamY, floorY + 5.8);
+    } else {
       for (const col of STATIC_CIRCLE_COLLIDERS) {
         const dx = desiredCamX - col.x;
         const dz = desiredCamZ - col.z;
@@ -441,168 +627,254 @@ export function PlayerAndCamera() {
           desiredCamZ = col.z + (dz / d) * minCamDist;
         }
       }
-    } else {
-      desiredCamY = Math.max(desiredCamY, 1.0);
     }
 
-    camPosSmooth.current.lerp(new THREE.Vector3(desiredCamX, desiredCamY, desiredCamZ), Math.min(1, delta * 9));
+    camPosSmooth.current.lerp(
+      new THREE.Vector3(desiredCamX, desiredCamY, desiredCamZ),
+      Math.min(1, delta * 9),
+    );
     camLookSmooth.current.lerp(
       new THREE.Vector3(posRef.current.x, posRef.current.y + 1.4, posRef.current.z),
       Math.min(1, delta * 12),
     );
-    camera.position.copy(camPosSmooth.current);
+
+    if (traumaRef.current > 0.001) {
+      traumaRef.current = Math.max(0, traumaRef.current - delta * 2.1);
+      const shake = traumaRef.current * traumaRef.current * 0.42;
+      camera.position.set(
+        camPosSmooth.current.x + Math.sin(t * 58) * shake,
+        camPosSmooth.current.y + Math.cos(t * 72) * shake * 0.7,
+        camPosSmooth.current.z + Math.sin(t * 44) * shake,
+      );
+    } else {
+      camera.position.copy(camPosSmooth.current);
+    }
     camera.lookAt(camLookSmooth.current);
 
-    // 8. ZONE DISCOVERY, SUMMIT SKY CUTSCENE AUTO-TRIGGER & PROXIMITY INTERACTIONS
-    const zone = getZoneAtPosition(posRef.current.x, posRef.current.z, realm);
+    // Zone detection & player position broadcast
+    const zone = getZoneAtPosition(posRef.current.x, posRef.current.z);
     if (zone !== store.currentZone) {
       store.setCurrentZone(zone);
       soundEngine.setZone(zone);
     }
-    store.setPlayerTransform(
-      [posRef.current.x, posRef.current.y, posRef.current.z],
-      headingRef.current,
-    );
-
-    // Auto-trigger Santa Divyam Flying Sky Cutscene when arriving at Summit Sanctuary!
+    transformReportTimerRef.current += delta;
     if (
-      realm === 'overworld' &&
-      !store.skyArrivalDone &&
-      Math.hypot(posRef.current.x - SUMMIT_CENTER[0], posRef.current.z - SUMMIT_CENTER[1]) < 11.5
+      transformReportTimerRef.current > 0.14 &&
+      (posRef.current.distanceTo(lastBroadcastPosRef.current) > 0.2 ||
+        Math.abs(headingRef.current - lastBroadcastHeadingRef.current) > 0.08)
     ) {
-      store.startSkyArrivalCutscene();
-      return;
+      transformReportTimerRef.current = 0;
+      lastBroadcastPosRef.current.copy(posRef.current);
+      lastBroadcastHeadingRef.current = headingRef.current;
+      store.setPlayerTransform(
+        [posRef.current.x, posRef.current.y, posRef.current.z],
+        headingRef.current,
+      );
     }
 
-    let bestTarget: InteractionTarget | null = null;
-    let bestDist = 4.4;
-
-    if (realm === 'overworld') {
-      for (const q of christmasConfig.quests) {
-        if (q.type === 'gift' || collectedQuestIds.includes(q.id)) continue;
-        const d = Math.hypot(posRef.current.x - q.position[0], posRef.current.z - q.position[2]);
-        if (d < bestDist) {
-          bestDist = d;
-          bestTarget = {
-            id: q.id,
-            label: `Inspect ${q.title}`,
-            sublabel: q.locationLabel,
-            kind: 'quest',
-            position: q.position,
-          };
-        }
-      }
-
-      const doorX = WORKSHOP_CENTER[0];
-      const doorZ = WORKSHOP_CENTER[1] + 6.8;
-      const dDoor = Math.hypot(posRef.current.x - doorX, posRef.current.z - doorZ);
-      if (dDoor < 3.6 && dDoor < bestDist) {
-        bestDist = dDoor;
-        bestTarget = {
-          id: 'workshop-door',
-          label: workshopDoorOpen ? 'Close Workshop Doors' : "Open Santa's Workshop Doors",
-          sublabel: "Santa's Workshop",
-          kind: 'door',
-          position: [doorX, posRef.current.y, doorZ],
-        };
-      }
-
-      const portalX = CASTLE_CENTER[0];
-      const portalZ = CASTLE_CENTER[1] - 3.5;
-      const dPortal = Math.hypot(posRef.current.x - portalX, posRef.current.z - portalZ);
-      if (dPortal < 4.0 && dPortal < bestDist) {
-        bestDist = dPortal;
-        bestTarget = {
-          id: 'portal-memory',
-          label: 'Enter The Memory Universe',
-          sublabel: 'Magical Portal',
-          kind: 'portal',
-          position: [portalX, posRef.current.y, portalZ],
-        };
-      }
-
-      const dSanta = Math.hypot(
-        posRef.current.x - SANTA_POSITION[0],
-        posRef.current.z - SANTA_POSITION[2],
-      );
-      if (dSanta < 4.8 && dSanta < bestDist) {
-        bestDist = dSanta;
-        bestTarget = {
-          id: 'santa-claus',
-          label: `Speak with Santa ${christmasConfig.myName}`,
-          sublabel: 'Mountain Summit Sanctuary',
-          kind: 'santa',
-          position: SANTA_POSITION,
-        };
-      }
-
-      const dGift = Math.hypot(
-        posRef.current.x - GIFT_POSITION[0],
-        posRef.current.z - GIFT_POSITION[2],
-      );
-      if (dGift < 3.2 && dGift < bestDist) {
-        bestDist = dGift;
-        bestTarget = {
-          id: 'christmas-wish-gift',
-          label: christmasConfig.santaConfig.giftPromptLabel,
-          sublabel: 'Magical Christmas Present',
-          kind: 'gift',
-          position: GIFT_POSITION,
-        };
-      }
-    } else {
-      const dReturn = Math.hypot(posRef.current.x - 0, posRef.current.z - 14);
-      if (dReturn < 3.8) {
-        bestDist = dReturn;
-        bestTarget = {
-          id: 'portal-overworld',
-          label: 'Return to Christmas Wonderland',
-          sublabel: 'Castle Courtyard',
-          kind: 'portal',
-          position: [0, 0, 14],
-        };
-      }
-
-      for (const node of memoryNodes) {
-        const dMem = Math.hypot(
-          posRef.current.x - node.position[0],
-          posRef.current.z - node.position[2],
+    // Auto-collect Golden Bells if walking directly through them (< 1.5m)
+    for (const bell of GOLDEN_BELLS) {
+      if (store.collectedBells.includes(bell.id)) continue;
+      const db = Math.hypot(posRef.current.x - bell.position[0], posRef.current.z - bell.position[1]);
+      if (db < 1.5) {
+        soundEngine.playGiftFanfare();
+        store.collectBell(bell.id);
+        store.showToast(
+          `Golden Bell Collected! (${store.collectedBells.length + 1}/${GOLDEN_BELLS.length})`,
         );
-        if (dMem < 4.4 && dMem < bestDist) {
-          bestDist = dMem;
-          bestTarget = {
-            id: node.memory.id,
-            label: `View "${node.memory.title}"`,
-            sublabel: node.memory.subtitle,
-            kind: 'memory',
-            position: node.position,
-          };
-        }
       }
     }
 
-    const prevId = store.nearbyInteraction?.id;
-    const nextId = bestTarget?.id;
-    if (prevId !== nextId) {
+    // Contextual interaction detection
+    let bestTarget: InteractionTarget | null = null;
+    let bestDist = 7.5;
+
+    const dTownNote = Math.hypot(posRef.current.x - -4.8, posRef.current.z - 9.2);
+    if (dTownNote < 4.2 && dTownNote < bestDist) {
+      bestDist = dTownNote;
+      bestTarget = {
+        id: 'town-note',
+        label: 'Read Town Welcome Note',
+        sublabel: 'Christmas Town Square',
+        kind: 'town-note',
+      };
+    }
+
+    for (const spec of HOLIDAY_CUTOUTS) {
+      const dc = Math.hypot(posRef.current.x - spec.position[0], posRef.current.z - spec.position[1]);
+      if (dc < 3.6 && dc < bestDist) {
+        bestDist = dc;
+        const gy = getWalkableHeight(
+          spec.position[0] + spec.poseOffset[0],
+          spec.position[1] + spec.poseOffset[1],
+        );
+        bestTarget = {
+          id: spec.id,
+          label: `Pose in ${spec.title}`,
+          sublabel: spec.subtitle,
+          kind: 'cutout',
+          posePosition: [
+            spec.position[0] + spec.poseOffset[0],
+            gy,
+            spec.position[1] + spec.poseOffset[1],
+          ],
+          poseHeading: spec.poseHeading,
+        };
+      }
+    }
+
+    for (const bell of GOLDEN_BELLS) {
+      if (store.collectedBells.includes(bell.id)) continue;
+      const db = Math.hypot(posRef.current.x - bell.position[0], posRef.current.z - bell.position[1]);
+      if (db < 2.8 && db < bestDist) {
+        bestDist = db;
+        bestTarget = {
+          id: bell.id,
+          label: `Collect ${bell.label}`,
+          sublabel: 'Golden Bell Hunt',
+          kind: 'golden-bell',
+        };
+      }
+    }
+
+    const dLantern = Math.hypot(
+      posRef.current.x - LANTERN_PIER_POS[0],
+      posRef.current.z - LANTERN_PIER_POS[1],
+    );
+    if (dLantern < 3.6 && dLantern < bestDist) {
+      bestDist = dLantern;
+      bestTarget = {
+        id: 'carnival-lantern',
+        label: 'Release a Wishing Sky Lantern',
+        sublabel: 'Starlight Ice Carnival',
+        kind: 'lantern',
+      };
+    }
+
+    const dBellToss = Math.hypot(
+      posRef.current.x - BELL_TOSS_POS[0],
+      posRef.current.z - BELL_TOSS_POS[1],
+    );
+    if (dBellToss < 3.6 && dBellToss < bestDist) {
+      bestDist = dBellToss;
+      if (store.bellBroken) {
+        bestTarget = {
+          id: 'carnival-bell-reset',
+          label: 'Hang a New Holiday Bell & Play Again',
+          sublabel: 'Bell Shattered at 100!',
+          kind: 'bell-reset',
+        };
+      } else {
+        bestTarget = {
+          id: 'carnival-bell-toss',
+          label: 'Toss Snowball at Holiday Bells (+20)',
+          sublabel: `Score: ${store.carnivalScore} / 100`,
+          kind: 'bell-toss',
+        };
+      }
+    }
+
+    const dCocoa = Math.hypot(posRef.current.x - 97.5, posRef.current.z - 36.0);
+    if (dCocoa < 4.5 && dCocoa < bestDist) {
+      bestDist = dCocoa;
+      bestTarget = {
+        id: 'carnival-cocoa-stall',
+        label: 'Grab Hot Cocoa & Market Treats',
+        sublabel: 'Carnival Holiday Market',
+        kind: 'cocoa-stall',
+      };
+    }
+
+    const dLake = Math.hypot(posRef.current.x - LAKE_CENTER[0], posRef.current.z - LAKE_CENTER[1]);
+    if (dLake < 11.5 && dLake < bestDist) {
+      bestDist = dLake;
+      bestTarget = {
+        id: 'lake-dance',
+        label: 'Figure-Skating Twirl on the Ice',
+        sublabel: 'Starlight Ice Carnival',
+        kind: 'lake-dance',
+      };
+    }
+
+    if (inCastle) {
+      let nearestSlot = CASTLE_WALL_SLOTS[0];
+      let nearestSlotDist = 999;
+      for (const slot of CASTLE_WALL_SLOTS) {
+        const ds = Math.hypot(posRef.current.x - slot.position[0], posRef.current.z - slot.position[2]);
+        if (ds < nearestSlotDist) {
+          nearestSlotDist = ds;
+          nearestSlot = slot;
+        }
+      }
+      if (nearestSlotDist < 4.5 && nearestSlotDist < bestDist) {
+        bestDist = nearestSlotDist;
+        bestTarget = {
+          id: `castle-frame-${nearestSlot.index}`,
+          label: `View Framed Photo #${nearestSlot.index + 1}`,
+          sublabel: 'Memory Gallery Castle',
+          kind: 'gallery',
+          memoryIndex: nearestSlot.index,
+        };
+      } else if (bestDist > 5.5) {
+        bestTarget = {
+          id: 'castle-gallery-all',
+          label: 'Browse Castle Photo Gallery',
+          sublabel: 'Memory Gallery Castle',
+          kind: 'gallery',
+          memoryIndex: 0,
+        };
+      }
+    }
+
+    const dGift = Math.hypot(
+      posRef.current.x - PALACE_GIFT_POS[0],
+      posRef.current.z - PALACE_GIFT_POS[2],
+    );
+    if (dGift < 3.4 && store.reunionCompleted) {
+      bestDist = dGift;
+      bestTarget = {
+        id: 'palace-gift',
+        label: 'Open Your Christmas Present',
+        sublabel: 'Grand Christmas Palace',
+        kind: 'gift',
+      };
+    }
+
+    const dSanta = Math.hypot(
+      posRef.current.x - PALACE_SANTA_BASE[0],
+      posRef.current.z - PALACE_SANTA_BASE[2],
+    );
+    if (dSanta < 6.8 && dSanta < bestDist) {
+      bestDist = dSanta;
+      bestTarget = {
+        id: 'palace-reunion',
+        label: 'Watch Santa Sleigh Arrival & Finale',
+        sublabel: 'Grand Christmas Palace',
+        kind: 'palace-reunion',
+      };
+    }
+
+    if (store.nearbyInteraction?.id !== bestTarget?.id) {
       store.setNearbyInteraction(bestTarget);
     }
   });
 
-  const hideGroundPlayer = phase === 'romantic-scene' && activeRomanticScene === 'sleigh-ride';
-
-  if (hideGroundPlayer) return null;
+  const activeRomantic =
+    phase === 'cinema-reunion' && activeShot !== 'arrival' ? activeShot : null;
 
   return (
-    <group ref={playerGroupRef} position={[0, 0, 12]}>
+    <group
+      ref={playerGroupRef}
+      position={[SPAWN_POINT[0], SPAWN_POINT[1], SPAWN_POINT[2]]}
+    >
       <FemaleCharacter
         speedRatio={animState.speedRatio}
         isGrounded={animState.isGrounded}
         turnLean={animState.turnLean}
-        emote={playerEmote}
-        romanticScene={phase === 'romantic-scene' ? activeRomanticScene : null}
-        showNameplate={phase !== 'intro-dark' && phase !== 'intro-flyover'}
+        emote={activeEmote}
+        romanticScene={activeRomantic}
+        showNameplate={phase !== 'title'}
       />
-      <pointLight position={[0, 2.2, 0.7]} color="#ffe6bf" intensity={1.0} distance={6} />
     </group>
   );
 }

@@ -133,8 +133,7 @@ export function ChristmasTree({ position, scale = 1, lightIntensity = 5 }: Chris
       </group>
 
       {/* Warm Tree Illumination */}
-      <pointLight position={[0, 5.5, 0]} color="#ffd584" intensity={lightIntensity} distance={28} decay={1.5} />
-      <pointLight position={[0, 9.9, 0]} color="#ffe99c" intensity={lightIntensity * 0.7} distance={20} decay={1.5} />
+      <pointLight position={[0, 6.2, 0]} color="#ffd584" intensity={lightIntensity} distance={30} decay={1.5} />
 
       {/* Festive Gift Boxes Under the Tree */}
       {[

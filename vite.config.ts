@@ -1,8 +1,18 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const introVideoPath = path.resolve(rootDir, 'public/intro/priiiii_christmas_intro_720p.mp4');
+const hasIntroVideo = fs.existsSync(introVideoPath);
+
 export default defineConfig({
   plugins: [react()],
+  define: {
+    __HAS_INTRO_VIDEO__: JSON.stringify(hasIntroVideo),
+  },
   server: {
     host: '0.0.0.0',
     port: 3000,

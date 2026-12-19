@@ -9,6 +9,8 @@ import { InstancedForest } from '../world/InstancedForest';
 import { GrandPalaceFinale } from '../world/GrandPalaceFinale';
 import { PlayerAndCamera } from '../player/PlayerAndCamera';
 import { SnowFootprints } from '../player/SnowFootprints';
+import { preloadExtendedGLTF } from '../world/WorldModel';
+import { ALL_PRELOAD_ASSETS, computePreloadProgress } from '../world/assetManifest';
 
 function detectSoftwareWebGL(): boolean {
   if (typeof document === 'undefined') return false;
@@ -52,12 +54,12 @@ function SoftwareWebGLPacer({ active }: { active: boolean }) {
             timerRef.current = window.setTimeout(poll, 8);
           } else {
             if (sync) ctx.deleteSync(sync);
-            timerRef.current = window.setTimeout(cb, 85);
+            timerRef.current = window.setTimeout(cb, 115);
           }
         };
-        timerRef.current = window.setTimeout(poll, 8);
+        timerRef.current = window.setTimeout(poll, 10);
       } else {
-        timerRef.current = window.setTimeout(cb, 85);
+        timerRef.current = window.setTimeout(cb, 115);
       }
     };
 
@@ -82,31 +84,107 @@ function SoftwareWebGLPacer({ active }: { active: boolean }) {
 }
 
 function PreloadProgressTracker() {
+  const { gl } = useThree();
   const setAssetsReady = useGameStore((s) => s.setAssetsReady);
+  const dbLoading = useGameStore((s) => s.dbLoading);
+  const dbLoadingRef = useRef(dbLoading);
+  dbLoadingRef.current = dbLoading;
+
+  const progressStateRef = useRef({
+    loaded: 0,
+    total: ALL_PRELOAD_ASSETS.length as number,
+    managerDone: false,
+    ready: false,
+  });
 
   useEffect(() => {
     let active = true;
-    const startMs = performance.now();
+    const manager = THREE.DefaultLoadingManager;
+    const prevOnStart = manager.onStart;
+    const prevOnProgress = manager.onProgress;
+    const prevOnLoad = manager.onLoad;
+    const prevOnError = manager.onError;
 
-    const tickId = window.setInterval(() => {
-      if (!active) return;
-      const elapsed = performance.now() - startMs;
-      const pct = Math.min(99, Math.round((elapsed / 700) * 95));
-      setAssetsReady(false, pct);
-    }, 120);
-
-    const readyId = window.setTimeout(() => {
-      if (!active) return;
-      window.clearInterval(tickId);
+    const finish = () => {
+      if (!active || progressStateRef.current.ready) return;
+      progressStateRef.current.ready = true;
       setAssetsReady(true, 100);
-    }, 700);
+    };
+
+    const syncProgress = () => {
+      if (!active || progressStateRef.current.ready) return;
+      const { loaded, total, managerDone } = progressStateRef.current;
+      const pct = computePreloadProgress(loaded, total, dbLoadingRef.current);
+      if (managerDone && !dbLoadingRef.current) {
+        finish();
+      } else {
+        setAssetsReady(false, pct);
+      }
+    };
+
+    manager.onStart = (url, itemsLoaded, itemsTotal) => {
+      progressStateRef.current.loaded = itemsLoaded;
+      progressStateRef.current.total = Math.max(itemsTotal, ALL_PRELOAD_ASSETS.length);
+      syncProgress();
+      prevOnStart?.(url, itemsLoaded, itemsTotal);
+    };
+
+    manager.onProgress = (url, itemsLoaded, itemsTotal) => {
+      progressStateRef.current.loaded = itemsLoaded;
+      progressStateRef.current.total = Math.max(itemsTotal, ALL_PRELOAD_ASSETS.length);
+      syncProgress();
+      prevOnProgress?.(url, itemsLoaded, itemsTotal);
+    };
+
+    manager.onLoad = () => {
+      progressStateRef.current.managerDone = true;
+      syncProgress();
+      prevOnLoad?.();
+    };
+
+    manager.onError = (url) => {
+      prevOnError?.(url);
+    };
+
+    // Preload characters first, then buildings, props, and forest trees
+    ALL_PRELOAD_ASSETS.forEach((src) => {
+      preloadExtendedGLTF(src, gl);
+    });
+
+    const settleCheckId = window.setInterval(() => {
+      if (!active || progressStateRef.current.ready) return;
+      const { loaded, total, managerDone } = progressStateRef.current;
+      if ((managerDone || (total > 0 && loaded >= total)) && !dbLoadingRef.current) {
+        finish();
+      }
+    }, 150);
+
+    // Hard safety cap so a single stalled external/network asset never blocks entry permanently
+    const fallbackTimeoutId = window.setTimeout(() => {
+      finish();
+    }, 22000);
 
     return () => {
       active = false;
-      window.clearInterval(tickId);
-      window.clearTimeout(readyId);
+      window.clearInterval(settleCheckId);
+      window.clearTimeout(fallbackTimeoutId);
+      manager.onStart = prevOnStart;
+      manager.onProgress = prevOnProgress;
+      manager.onLoad = prevOnLoad;
+      manager.onError = prevOnError;
     };
-  }, [setAssetsReady]);
+  }, [gl, setAssetsReady]);
+
+  useEffect(() => {
+    if (
+      !dbLoading &&
+      progressStateRef.current.managerDone &&
+      !progressStateRef.current.ready
+    ) {
+      progressStateRef.current.ready = true;
+      setAssetsReady(true, 100);
+    }
+  }, [dbLoading, setAssetsReady]);
 
   return null;
 }
@@ -152,17 +230,23 @@ export function ChristmasScene() {
           });
         }}
       >
+        <EnvironmentSky />
         <Suspense fallback={null}>
-          <EnvironmentSky />
           <WinterKingdomWorld />
-          <InstancedForest />
-          <SnowFootprints />
-          <GrandPalaceFinale />
-          <PlayerAndCamera />
-          <PostEffects isSoftwareGl={isSoftwareGl} />
-          <SoftwareWebGLPacer active={isSoftwareGl} />
-          <PreloadProgressTracker />
         </Suspense>
+        <Suspense fallback={null}>
+          <InstancedForest />
+        </Suspense>
+        <SnowFootprints />
+        <Suspense fallback={null}>
+          <GrandPalaceFinale />
+        </Suspense>
+        <Suspense fallback={null}>
+          <PlayerAndCamera />
+        </Suspense>
+        <PostEffects isSoftwareGl={isSoftwareGl} />
+        <SoftwareWebGLPacer active={isSoftwareGl} />
+        <PreloadProgressTracker />
       </Canvas>
     </div>
   );

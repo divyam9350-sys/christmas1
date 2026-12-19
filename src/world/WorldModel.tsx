@@ -4,6 +4,9 @@ import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { KTX2Loader, type GLTFLoader } from 'three-stdlib';
 
+export const DRACO_DECODER_PATH = '/draco/';
+useGLTF.setDecoderPath(DRACO_DECODER_PATH);
+
 const ktx2Cache = new WeakMap<THREE.WebGLRenderer, KTX2Loader>();
 
 export function getKTX2Loader(gl: THREE.WebGLRenderer): KTX2Loader {
@@ -16,11 +19,20 @@ export function getKTX2Loader(gl: THREE.WebGLRenderer): KTX2Loader {
 }
 
 /**
- * Loads any GLB with Draco, Meshopt, and KTX2/Basis Universal support enabled.
+ * Loads any GLB with self-hosted Draco, Meshopt, and KTX2/Basis Universal support enabled.
  */
 export function useExtendedGLTF(src: string) {
   const gl = useThree((s) => s.gl);
-  return useGLTF(src, true, true, (loader: GLTFLoader) => {
+  return useGLTF(src, DRACO_DECODER_PATH, true, (loader: GLTFLoader) => {
+    loader.setKTX2Loader(getKTX2Loader(gl));
+  });
+}
+
+/**
+ * Preloads a GLB with the exact same Draco/Meshopt/KTX2 extensions into drei's cache.
+ */
+export function preloadExtendedGLTF(src: string, gl: THREE.WebGLRenderer) {
+  useGLTF.preload(src, DRACO_DECODER_PATH, true, (loader: GLTFLoader) => {
     loader.setKTX2Loader(getKTX2Loader(gl));
   });
 }

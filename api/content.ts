@@ -95,10 +95,45 @@ function getSupabase(): { client: SupabaseClient; canWrite: boolean } | null {
   return { client: supabaseClient, canWrite: Boolean(serviceKey) };
 }
 
+const DEFAULT_SEED: SeedContent = {
+  memories: [],
+  storyConfig: {
+    herName: 'Priiiii',
+    myName: 'Divyam',
+    introOpening: '',
+    townNote: '',
+    santaLine1: '',
+    santaLine2: '',
+    santaLine3: '',
+    wishHeadline: '',
+    wishDescription: '',
+    wishPhotoUrl: '',
+    personalLetter: '',
+    closingMessage: '',
+  },
+};
+
 async function readSeedJson(): Promise<SeedContent> {
-  const filePath = path.join(process.cwd(), 'src', 'data', 'christmasContent.json');
-  const raw = await fs.readFile(filePath, 'utf8');
-  return JSON.parse(raw) as SeedContent;
+  const candidates = [
+    path.join(process.cwd(), 'src', 'data', 'christmasContent.json'),
+    path.join(process.cwd(), 'christmasContent.json'),
+  ];
+  for (const filePath of candidates) {
+    try {
+      const raw = await fs.readFile(filePath, 'utf8');
+      const parsed = JSON.parse(raw) as Partial<SeedContent>;
+      return {
+        memories: Array.isArray(parsed.memories) ? parsed.memories : [],
+        storyConfig: {
+          ...DEFAULT_SEED.storyConfig,
+          ...(parsed.storyConfig ?? {}),
+        },
+      };
+    } catch {
+      // Try next path or inline fallback
+    }
+  }
+  return DEFAULT_SEED;
 }
 
 function mapStoryRow(s: StoryRow) {
@@ -205,10 +240,12 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
     const payload = await getChristmasContent();
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
     res.end(JSON.stringify(payload));
   } catch {
-    res.statusCode = 500;
+    res.statusCode = 200;
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ error: 'Unable to load Winter Kingdom content' }));
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify(DEFAULT_SEED));
   }
 }

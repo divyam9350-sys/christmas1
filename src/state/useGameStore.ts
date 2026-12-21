@@ -46,10 +46,19 @@ export interface InteractionTarget {
     | 'bell-toss'
     | 'bell-reset'
     | 'cocoa-stall'
-    | 'golden-bell';
+    | 'golden-bell'
+    | 'reindeer-pet'
+    | 'firework-crate';
   memoryIndex?: number;
   posePosition?: [number, number, number];
   poseHeading?: number;
+}
+
+export interface FireworkBurstEvent {
+  x: number;
+  y: number;
+  z: number;
+  seq: number;
 }
 
 interface GameStore {
@@ -57,6 +66,9 @@ interface GameStore {
   currentZone: ZoneId;
   activeShot: RomanticShotId;
   arrivalElapsed: number;
+  reunionElapsed: number;
+  reunionChapterLabel: string;
+  reunionProgress: number;
   santaDialogueIndex: number;
   reunionCompleted: boolean;
   assetsReady: boolean;
@@ -70,6 +82,9 @@ interface GameStore {
   // Gameplay & Interactive Features
   collectedBells: string[];
   lanternsReleased: number;
+  reindeerPets: number;
+  fireworksLaunched: number;
+  fireworkBurst: FireworkBurstEvent | null;
   carnivalScore: number;
   carnivalThrowSeq: number;
   bellBroken: boolean;
@@ -112,6 +127,8 @@ interface GameStore {
 
   collectBell: (id: string) => void;
   releaseLantern: () => void;
+  petReindeer: () => void;
+  launchFirework: (x: number, y: number, z: number) => void;
   throwCarnivalSnowball: () => { nextScore: number; justBroke: boolean };
   addCarnivalPoint: () => void;
   resetCarnivalGame: () => void;
@@ -133,6 +150,13 @@ interface GameStore {
   setAutoWalkTarget: (target: [number, number] | null) => void;
 
   startPalaceReunion: () => void;
+  setReunionState: (
+    elapsed: number,
+    shot: RomanticShotId,
+    chapterLabel: string,
+    progress: number,
+    dialogueIndex: number,
+  ) => void;
   setActiveShot: (shot: RomanticShotId) => void;
   setArrivalElapsed: (sec: number) => void;
   advanceSantaDialogue: () => void;
@@ -167,6 +191,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
   currentZone: 'mountain-gate',
   activeShot: 'arrival',
   arrivalElapsed: 0,
+  reunionElapsed: 0,
+  reunionChapterLabel: '',
+  reunionProgress: 0,
   santaDialogueIndex: 0,
   reunionCompleted: false,
   assetsReady: false,
@@ -178,6 +205,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   collectedBells: [],
   lanternsReleased: 0,
+  reindeerPets: 0,
+  fireworksLaunched: 0,
+  fireworkBurst: null,
   carnivalScore: 0,
   carnivalThrowSeq: 0,
   bellBroken: false,
@@ -240,6 +270,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
         : { collectedBells: [...s.collectedBells, id] },
     ),
   releaseLantern: () => set((s) => ({ lanternsReleased: s.lanternsReleased + 1 })),
+  petReindeer: () => set((s) => ({ reindeerPets: s.reindeerPets + 1 })),
+  launchFirework: (x, y, z) =>
+    set((s) => ({
+      fireworksLaunched: s.fireworksLaunched + 1,
+      fireworkBurst: { x, y, z, seq: ++seqCounter },
+    })),
   throwCarnivalSnowball: () => {
     const s = get();
     const res = resolveBellTossThrow(s.carnivalScore, s.bellBroken);
@@ -289,25 +325,44 @@ export const useGameStore = create<GameStore>((set, get) => ({
       phase: 'cinema-reunion',
       activeShot: 'arrival',
       arrivalElapsed: 0,
+      reunionElapsed: 0,
+      reunionChapterLabel: 'Chapter I · North Pole Sleigh Arrival',
+      reunionProgress: 0,
       santaDialogueIndex: 0,
       autoWalkTarget: null,
       nearbyInteraction: null,
     });
   },
+  setReunionState: (reunionElapsed, activeShot, reunionChapterLabel, reunionProgress, santaDialogueIndex) =>
+    set({
+      reunionElapsed,
+      arrivalElapsed: reunionElapsed,
+      activeShot,
+      reunionChapterLabel,
+      reunionProgress,
+      santaDialogueIndex,
+    }),
   setActiveShot: (activeShot) =>
     set({
       activeShot,
-      ...(activeShot === 'arrival' ? { arrivalElapsed: 0 } : {}),
+      ...(activeShot === 'arrival' ? { arrivalElapsed: 0, reunionElapsed: 0 } : {}),
     }),
   setArrivalElapsed: (arrivalElapsed) => set({ arrivalElapsed }),
   advanceSantaDialogue: () => set((s) => ({ santaDialogueIndex: s.santaDialogueIndex + 1 })),
   openWishReveal: () => {
     syncBodyPhase('wish-reveal');
-    set({ phase: 'wish-reveal', reunionCompleted: true });
+    set({ phase: 'wish-reveal', reunionCompleted: true, reunionProgress: 1 });
   },
   exitCinemaToWorld: () => {
     syncBodyPhase('playing');
-    set({ phase: 'playing', activeShot: 'arrival', arrivalElapsed: 0 });
+    set({
+      phase: 'playing',
+      activeShot: 'arrival',
+      arrivalElapsed: 0,
+      reunionElapsed: 0,
+      reunionChapterLabel: '',
+      reunionProgress: 0,
+    });
   },
 
   updateGraphics: (partial) =>

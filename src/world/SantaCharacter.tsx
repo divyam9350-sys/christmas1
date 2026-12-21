@@ -138,15 +138,27 @@ function RiggedSantaCharacter({
     const prevName = currentClipRef.current;
     const prevAction = prevName ? actionsRef.current[prevName] : undefined;
 
+    const isOneShot =
+      targetClip === 'romantic-dip' ||
+      targetClip === 'romantic-kiss' ||
+      targetClip === 'romantic-embrace';
+
     if (prevAction !== nextAction) {
       nextAction.enabled = true;
       nextAction.reset();
       nextAction.setEffectiveWeight(1);
-      nextAction.setLoop(THREE.LoopRepeat, Infinity);
+      nextAction.setEffectiveTimeScale(1);
+      if (isOneShot) {
+        nextAction.setLoop(THREE.LoopOnce, 1);
+        nextAction.clampWhenFinished = true;
+      } else {
+        nextAction.setLoop(THREE.LoopRepeat, Infinity);
+        nextAction.clampWhenFinished = false;
+      }
       nextAction.play();
 
       if (prevAction) {
-        prevAction.crossFadeTo(nextAction, 0.28, false);
+        prevAction.crossFadeTo(nextAction, targetClip.startsWith('romantic-') ? 0.34 : 0.28, false);
       }
       currentClipRef.current = targetClip;
     }

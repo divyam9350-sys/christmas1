@@ -7,6 +7,7 @@ import { EnvironmentSky } from '../world/EnvironmentSky';
 import { WinterKingdomWorld } from '../world/WinterKingdomWorld';
 import { InstancedForest } from '../world/InstancedForest';
 import { GrandPalaceFinale } from '../world/GrandPalaceFinale';
+import { FestivalMagicFX } from '../world/FestivalMagicFX';
 import { PlayerAndCamera } from '../player/PlayerAndCamera';
 import { SnowFootprints } from '../player/SnowFootprints';
 import { preloadExtendedGLTF } from '../world/WorldModel';
@@ -241,6 +242,7 @@ export function ChristmasScene() {
         <Suspense fallback={null}>
           <GrandPalaceFinale />
         </Suspense>
+        <FestivalMagicFX />
         <Suspense fallback={null}>
           <PlayerAndCamera />
         </Suspense>

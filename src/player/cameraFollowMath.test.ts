@@ -1,15 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeAngle, shortestAngleDelta, stepCameraAutoAlign } from './cameraFollowMath.ts';
+import {
+  AUTO_ALIGN_DEADZONE,
+  AUTO_ALIGN_DELAY,
+  normalizeAngle,
+  shortestAngleDelta,
+  stepCameraAutoAlign,
+} from './cameraFollowMath.ts';
 
-test('auto-align rotates camera behind player when going to the right side', () => {
-  // Spawn orientation: camYaw = 0 (camera at +Z looking -Z), player turns right (+X -> heading = Math.PI/2)
-  // Behind player (+X facing) puts camera at -X => targetYaw = normalizeAngle(Math.PI/2 + Math.PI) = -Math.PI/2
+test('auto-align waits through grace delay before gently rotating behind player', () => {
   let camYaw = 0;
   let settle = 0;
-  let cooldown = 0;
+  let delay = AUTO_ALIGN_DELAY;
 
-  for (let i = 0; i < 45; i++) {
+  // During the initial 0.45s sidestep, camera should stay calm and not whip
+  for (let i = 0; i < 13; i++) {
     const res = stepCameraAutoAlign({
       delta: 1 / 30,
       camYaw,
@@ -18,24 +23,45 @@ test('auto-align rotates camera behind player when going to the right side', () 
       inputRight: 1,
       isAutoWalking: false,
       isDraggingCamera: false,
-      manualLookCooldown: cooldown,
+      manualLookCooldown: 0,
       alignSettleTimer: settle,
+      alignDelayTimer: delay,
     });
     camYaw = res.nextCamYaw;
     settle = res.nextAlignSettleTimer;
-    cooldown = res.nextManualLookCooldown;
+    delay = res.nextAlignDelayTimer;
+  }
+  assert.equal(camYaw, 0, 'Camera must wait during grace delay before rotating');
+
+  // After holding turn past the grace delay, camera smoothly rotates toward behind player
+  for (let i = 0; i < 60; i++) {
+    const res = stepCameraAutoAlign({
+      delta: 1 / 30,
+      camYaw,
+      playerHeading: Math.PI / 2,
+      inputForward: 0,
+      inputRight: 1,
+      isAutoWalking: false,
+      isDraggingCamera: false,
+      manualLookCooldown: 0,
+      alignSettleTimer: settle,
+      alignDelayTimer: delay,
+    });
+    camYaw = res.nextCamYaw;
+    settle = res.nextAlignSettleTimer;
+    delay = res.nextAlignDelayTimer;
   }
 
   const remainingError = Math.abs(shortestAngleDelta(camYaw, -Math.PI / 2));
-  assert.ok(remainingError < 0.08, `Expected camera to align behind right-facing player, err=${remainingError}`);
-  assert.ok(settle > 0.8, 'Settle timer should stay armed while moving sideways');
+  assert.ok(remainingError <= AUTO_ALIGN_DEADZONE + 0.05, `Expected smooth alignment, err=${remainingError}`);
 });
 
-test('auto-align rotates camera behind player when going to the left side', () => {
+test('auto-align rotates camera behind left-facing player smoothly', () => {
   let camYaw = 0;
   let settle = 0;
+  let delay = 0;
 
-  for (let i = 0; i < 45; i++) {
+  for (let i = 0; i < 75; i++) {
     const res = stepCameraAutoAlign({
       delta: 1 / 30,
       camYaw,
@@ -46,39 +72,31 @@ test('auto-align rotates camera behind player when going to the left side', () =
       isDraggingCamera: false,
       manualLookCooldown: 0,
       alignSettleTimer: settle,
+      alignDelayTimer: delay,
     });
     camYaw = res.nextCamYaw;
     settle = res.nextAlignSettleTimer;
+    delay = res.nextAlignDelayTimer;
   }
 
   const remainingError = Math.abs(shortestAngleDelta(camYaw, Math.PI / 2));
-  assert.ok(remainingError < 0.08, `Expected camera to align behind left-facing player, err=${remainingError}`);
+  assert.ok(remainingError <= AUTO_ALIGN_DEADZONE + 0.05, `Expected left alignment, err=${remainingError}`);
 });
 
-test('auto-align continues settling briefly after releasing a side-turn key', () => {
-  const initialError = Math.abs(shortestAngleDelta(0.2, -Math.PI / 2));
-  let camYaw = 0.2;
-  let settle = 0.85;
-
-  for (let i = 0; i < 20; i++) {
-    const res = stepCameraAutoAlign({
-      delta: 1 / 30,
-      camYaw,
-      playerHeading: Math.PI / 2,
-      inputForward: 0,
-      inputRight: 0,
-      isAutoWalking: false,
-      isDraggingCamera: false,
-      manualLookCooldown: 0,
-      alignSettleTimer: settle,
-    });
-    camYaw = res.nextCamYaw;
-    settle = res.nextAlignSettleTimer;
-  }
-
-  const finalError = Math.abs(shortestAngleDelta(camYaw, -Math.PI / 2));
-  assert.ok(finalError < initialError * 0.25, `Expected settle window to reduce error (${finalError} vs ${initialError})`);
-  assert.ok(settle >= 0 && settle < 0.25);
+test('auto-align ignores tiny angle changes inside deadzone', () => {
+  const res = stepCameraAutoAlign({
+    delta: 0.033,
+    camYaw: Math.PI - 0.1,
+    playerHeading: 0,
+    inputForward: 1,
+    inputRight: 0,
+    isAutoWalking: false,
+    isDraggingCamera: false,
+    manualLookCooldown: 0,
+    alignSettleTimer: 0.5,
+    alignDelayTimer: 0,
+  });
+  assert.equal(res.nextCamYaw, normalizeAngle(Math.PI - 0.1));
 });
 
 test('auto-align pauses while dragging or during manual look cooldown', () => {
@@ -92,9 +110,10 @@ test('auto-align pauses while dragging or during manual look cooldown', () => {
     isDraggingCamera: true,
     manualLookCooldown: 0,
     alignSettleTimer: 0.5,
+    alignDelayTimer: 0,
   });
   assert.equal(draggingRes.nextCamYaw, normalizeAngle(0.4));
-  assert.equal(draggingRes.nextAlignSettleTimer, 0);
+  assert.equal(draggingRes.nextAlignDelayTimer, AUTO_ALIGN_DELAY);
 
   const cooldownRes = stepCameraAutoAlign({
     delta: 0.05,
@@ -106,6 +125,7 @@ test('auto-align pauses while dragging or during manual look cooldown', () => {
     isDraggingCamera: false,
     manualLookCooldown: 1.2,
     alignSettleTimer: 0.5,
+    alignDelayTimer: 0,
   });
   assert.equal(cooldownRes.nextCamYaw, normalizeAngle(0.4));
   assert.ok(Math.abs(cooldownRes.nextManualLookCooldown - 1.15) < 1e-6);
@@ -115,14 +135,15 @@ test('pure backward step does not flip camera 180 degrees', () => {
   const res = stepCameraAutoAlign({
     delta: 0.05,
     camYaw: 0,
-    playerHeading: 0, // facing toward camera (+Z) when walking backwards
+    playerHeading: 0,
     inputForward: -1,
     inputRight: 0,
     isAutoWalking: false,
     isDraggingCamera: false,
     manualLookCooldown: 0,
     alignSettleTimer: 0.5,
+    alignDelayTimer: 0,
   });
   assert.equal(res.nextCamYaw, 0);
-  assert.equal(res.nextAlignSettleTimer, 0);
+  assert.equal(res.nextAlignDelayTimer, AUTO_ALIGN_DELAY);
 });

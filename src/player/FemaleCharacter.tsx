@@ -177,9 +177,15 @@ function RiggedFemaleCharacter({
 
     const prevName = currentClipRef.current;
     const prevAction = prevName ? actionsRef.current[prevName] : undefined;
-    const isOneShot = targetClip === 'jump' || targetClip === 'recoil' || targetClip === 'throw';
+    const isOneShot =
+      targetClip === 'jump' ||
+      targetClip === 'recoil' ||
+      targetClip === 'throw' ||
+      targetClip === 'romantic-dip' ||
+      targetClip === 'romantic-kiss' ||
+      targetClip === 'romantic-embrace';
 
-    if (prevAction !== nextAction || isOneShot) {
+    if (prevAction !== nextAction || (isOneShot && !targetClip.startsWith('romantic-'))) {
       nextAction.enabled = true;
       nextAction.reset();
       nextAction.setEffectiveWeight(1);
@@ -193,7 +199,8 @@ function RiggedFemaleCharacter({
       nextAction.play();
 
       if (prevAction && prevAction !== nextAction) {
-        const fade = isOneShot || prevName === 'jump' ? 0.12 : 0.24;
+        const isRomantic = targetClip.startsWith('romantic-') || Boolean(prevName?.startsWith('romantic-'));
+        const fade = isRomantic ? 0.34 : isOneShot || prevName === 'jump' ? 0.12 : 0.24;
         prevAction.crossFadeTo(nextAction, fade, false);
       }
       currentClipRef.current = targetClip;

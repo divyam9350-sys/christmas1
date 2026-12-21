@@ -1,21 +1,12 @@
 import { useState } from 'react';
-import { ChevronRight, Gift, Heart, Music, X } from 'lucide-react';
+import { Gift, X } from 'lucide-react';
 import { soundEngine } from '../audio/SoundEngine';
-import { useGameStore, type RomanticShotId } from '../state/useGameStore';
-import { ARRIVAL_DURATION } from '../world/GrandPalaceFinale';
-
-const SHOT_BUTTONS: Array<{ id: RomanticShotId; label: string }> = [
-  { id: 'arrival', label: 'Sleigh Arrival' },
-  { id: 'dance', label: 'Waltz' },
-  { id: 'dip', label: 'Ballroom Dip' },
-  { id: 'kiss', label: 'Mistletoe Kiss' },
-  { id: 'embrace', label: 'Stargaze' },
-];
+import { useGameStore } from '../state/useGameStore';
 
 export function GameModals() {
   const phase = useGameStore((s) => s.phase);
-  const activeShot = useGameStore((s) => s.activeShot);
-  const arrivalElapsed = useGameStore((s) => s.arrivalElapsed);
+  const reunionChapterLabel = useGameStore((s) => s.reunionChapterLabel);
+  const reunionProgress = useGameStore((s) => s.reunionProgress);
   const santaDialogueIndex = useGameStore((s) => s.santaDialogueIndex);
   const storyConfig = useGameStore((s) => s.storyConfig);
   const showTownNote = useGameStore((s) => s.showTownNote);
@@ -23,8 +14,6 @@ export function GameModals() {
   const graphics = useGameStore((s) => s.graphics);
   const audio = useGameStore((s) => s.audio);
 
-  const setActiveShot = useGameStore((s) => s.setActiveShot);
-  const advanceSantaDialogue = useGameStore((s) => s.advanceSantaDialogue);
   const openWishReveal = useGameStore((s) => s.openWishReveal);
   const exitCinemaToWorld = useGameStore((s) => s.exitCinemaToWorld);
   const setShowTownNote = useGameStore((s) => s.setShowTownNote);
@@ -50,12 +39,11 @@ export function GameModals() {
       storyConfig.closingMessage.trim(),
   );
 
-  const showArrivalBanner =
-    phase === 'cinema-reunion' && activeShot === 'arrival' && arrivalElapsed < ARRIVAL_DURATION;
+  const progressPct = Math.max(0, Math.min(100, Math.round(reunionProgress * 100)));
 
   return (
     <>
-      {/* 1. GRAND PALACE CINEMA REUNION LETTERBOX OVERLAY */}
+      {/* 1. GRAND PALACE AUTOMATIC MOVIE REUNION LETTERBOX OVERLAY */}
       {phase === 'cinema-reunion' && (
         <div
           style={{
@@ -68,112 +56,96 @@ export function GameModals() {
             justifyContent: 'space-between',
           }}
         >
-          {/* Top Letterbox Bar */}
+          {/* Top Letterbox Bar with Automatic Chapter Title & Discreet Controls */}
           <div
             style={{
               background: 'linear-gradient(180deg, rgba(2, 5, 14, 0.92), rgba(2, 5, 14, 0))',
               padding: '18px 24px 30px',
               display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
+              flexDirection: 'column',
+              gap: '10px',
               pointerEvents: 'auto',
             }}
           >
-            <div>
-              <div style={{ fontSize: '11px', letterSpacing: '0.18em', color: '#f5cd73', textTransform: 'uppercase' }}>
-                {showArrivalBanner
-                  ? 'North Pole Express · Arriving Now'
-                  : 'Grand Christmas Palace · Finale'}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+              <div>
+                <div style={{ fontSize: '11px', letterSpacing: '0.18em', color: '#f5cd73', textTransform: 'uppercase' }}>
+                  {reunionChapterLabel || 'Grand Christmas Palace · Finale'}
+                </div>
+                <div className="font-display" style={{ fontSize: '18px', color: '#fff7e2' }}>
+                  {storyConfig.herName || 'Priiiii'} & Santa {storyConfig.myName || 'Divyam'}
+                </div>
               </div>
-              <div className="font-display" style={{ fontSize: '18px', color: '#fff7e2' }}>
-                {storyConfig.herName || 'Priiiii'} & Santa {storyConfig.myName || 'Divyam'}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  className="btn-gold"
+                  style={{ padding: '7px 14px', fontSize: '12px' }}
+                  onClick={() => {
+                    soundEngine.playGiftFanfare();
+                    openWishReveal();
+                  }}
+                >
+                  <Gift size={13} />
+                  Skip to Gift
+                </button>
+                <button className="btn-glass" style={{ padding: '7px 13px', fontSize: '12px' }} onClick={exitCinemaToWorld}>
+                  Return to World
+                </button>
               </div>
             </div>
-            <button className="btn-glass" onClick={exitCinemaToWorld}>
-              Return to World
-            </button>
+
+            {/* Thin golden automatic movie timeline bar */}
+            <div
+              style={{
+                width: '100%',
+                height: '3px',
+                borderRadius: '99px',
+                background: 'rgba(255, 255, 255, 0.14)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${progressPct}%`,
+                  height: '100%',
+                  borderRadius: '99px',
+                  background: 'linear-gradient(90deg, #ff85a6, #f5cd73, #fff3c4)',
+                  boxShadow: '0 0 12px rgba(245, 205, 115, 0.7)',
+                  transition: 'width 180ms linear',
+                }}
+              />
+            </div>
           </div>
 
-          {/* Bottom Letterbox Controls & Authored Dialogue */}
+          {/* Bottom Letterbox Synced Romantic Subtitle */}
           <div
             style={{
-              background: 'linear-gradient(0deg, rgba(2, 5, 14, 0.94) 45%, rgba(2, 5, 14, 0))',
-              padding: '32px 24px 22px',
+              background: 'linear-gradient(0deg, rgba(2, 5, 14, 0.92) 45%, rgba(2, 5, 14, 0))',
+              padding: '32px 24px 26px',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: '14px',
-              pointerEvents: 'auto',
+              gap: '10px',
             }}
           >
             {activeSantaLine && (
               <div
                 className="glass-panel"
                 style={{
-                  maxWidth: '640px',
+                  maxWidth: '660px',
                   borderRadius: '16px',
-                  padding: '14px 20px',
+                  padding: '13px 22px',
                   textAlign: 'center',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '14px',
                 }}
               >
                 <p
                   className="font-serif-lyric"
-                  style={{ margin: 0, fontSize: '20px', color: '#fff7e4', lineHeight: 1.45 }}
+                  style={{ margin: 0, fontSize: '21px', color: '#fff7e4', lineHeight: 1.45 }}
                 >
                   “{activeSantaLine}”
                 </p>
-                {santaLines.length > 1 && (
-                  <button
-                    className="btn-glass"
-                    style={{ padding: '6px 10px', flexShrink: 0 }}
-                    onClick={advanceSantaDialogue}
-                    title="Next Line"
-                  >
-                    <ChevronRight size={15} />
-                  </button>
-                )}
               </div>
             )}
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
-              {SHOT_BUTTONS.map((btn) => (
-                <button
-                  key={btn.id}
-                  className="btn-glass"
-                  style={{
-                    borderColor: activeShot === btn.id ? '#f5cd73' : undefined,
-                    background:
-                      activeShot === btn.id ? 'rgba(245, 205, 115, 0.2)' : 'rgba(12, 20, 38, 0.8)',
-                  }}
-                  onClick={() => {
-                    soundEngine.playMagicChime();
-                    setActiveShot(btn.id);
-                  }}
-                >
-                  {btn.id === 'kiss' || btn.id === 'dip' ? (
-                    <Heart size={14} color="#ff85a6" />
-                  ) : (
-                    <Music size={14} color="#f5cd73" />
-                  )}
-                  {btn.label}
-                </button>
-              ))}
-
-              <button
-                className="btn-gold"
-                style={{ padding: '9px 22px', fontSize: '13px' }}
-                onClick={() => {
-                  soundEngine.playGiftFanfare();
-                  openWishReveal();
-                }}
-              >
-                <Gift size={15} />
-                Open Christmas Gift
-              </button>
-            </div>
           </div>
         </div>
       )}

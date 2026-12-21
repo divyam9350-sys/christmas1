@@ -20,6 +20,8 @@ export function GameHUD() {
   const audio = useGameStore((s) => s.audio);
   const collectedBells = useGameStore((s) => s.collectedBells);
   const lanternsReleased = useGameStore((s) => s.lanternsReleased);
+  const reindeerPets = useGameStore((s) => s.reindeerPets);
+  const fireworksLaunched = useGameStore((s) => s.fireworksLaunched);
   const carnivalScore = useGameStore((s) => s.carnivalScore);
   const bellBroken = useGameStore((s) => s.bellBroken);
 
@@ -83,6 +85,8 @@ export function GameHUD() {
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11px', color: 'rgba(232, 240, 255, 0.85)' }}>
             <span>🔔 Bells {collectedBells.length}/{GOLDEN_BELLS.length}</span>
+            {fireworksLaunched > 0 && <span>🎆 Fireworks {fireworksLaunched}</span>}
+            {reindeerPets > 0 && <span>🦌 Pets {reindeerPets}</span>}
             {(lanternsReleased > 0 || currentZone === 'frozen-lake') && (
               <span>🏮 Lanterns {lanternsReleased}</span>
             )}
@@ -90,6 +94,11 @@ export function GameHUD() {
               <span>{bellBroken ? '💥 Bell Shattered!' : `❄️ Bell Toss ${carnivalScore}/${BELL_BREAK_SCORE}`}</span>
             )}
           </div>
+          {collectedBells.length >= GOLDEN_BELLS.length && (
+            <div style={{ fontSize: '11px', color: '#7efcb8', fontWeight: 600 }}>
+              ✨ Aurora Blessing Active (+15% Glide)
+            </div>
+          )}
 
           <button
             className="btn-glass"

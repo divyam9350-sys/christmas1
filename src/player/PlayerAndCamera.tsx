@@ -16,13 +16,20 @@ import {
   isOnFrozenLake,
   resolveWorldCollisions,
 } from '../world/terrainMath';
-import { ARRIVAL_DURATION, PALACE_GIFT_POS, PALACE_SANTA_BASE } from '../world/GrandPalaceFinale';
+import {
+  DASHER_PARK_POS,
+  PALACE_GIFT_POS,
+  PALACE_SANTA_BASE,
+  RUDOLPH_PARK_POS,
+} from '../world/GrandPalaceFinale';
+import { evaluateReunionDirector, reunionRuntime } from '../game/reunionDirector';
+import { FIREWORK_CRATES } from '../world/FestivalMagicFX';
 import { CASTLE_WALL_SLOTS } from '../world/MemoryGalleryCastle';
 import { HOLIDAY_CUTOUTS } from '../world/HolidayCutouts';
 import { BELL_TOSS_POS, LANTERN_PIER_POS } from '../world/StarlightIceCarnival';
 import { FemaleCharacter, type PlayerEmoteMode } from './FemaleCharacter';
 import { registerSnowFootprint } from './SnowFootprints';
-import { stepCameraAutoAlign } from './cameraFollowMath';
+import { AUTO_ALIGN_DELAY, stepCameraAutoAlign } from './cameraFollowMath';
 
 export function PlayerAndCamera() {
   const { camera, gl } = useThree();
@@ -54,10 +61,10 @@ export function PlayerAndCamera() {
   const [animState, setAnimState] = useState({ speedRatio: 0, isGrounded: true, turnLean: 0 });
   const animReportTimer = useRef(0);
 
-  // Third-person orbit camera state
+  // Third-person orbit camera state (wider, flatter, cinematic framing)
   const camYawRef = useRef(0);
-  const camPitchRef = useRef(0.28);
-  const camDistRef = useRef(6.4);
+  const camPitchRef = useRef(0.23);
+  const camDistRef = useRef(7.2);
   const camPosSmooth = useRef(new THREE.Vector3(0, 6, 134));
   const camLookSmooth = useRef(new THREE.Vector3(0, 2, 118));
 
@@ -69,6 +76,7 @@ export function PlayerAndCamera() {
   const draggingRef = useRef(false);
   const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const manualLookCooldownRef = useRef(0);
+  const alignDelayTimerRef = useRef(AUTO_ALIGN_DELAY);
   const alignSettleTimerRef = useRef(0);
   const transformReportTimerRef = useRef(0);
   const lastBroadcastPosRef = useRef(
@@ -119,8 +127,9 @@ export function PlayerAndCamera() {
     if (teleportHeading !== null) {
       headingRef.current = teleportHeading;
       camYawRef.current = teleportHeading + Math.PI;
-      camPitchRef.current = 0.26;
+      camPitchRef.current = 0.23;
       manualLookCooldownRef.current = 0;
+      alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
       alignSettleTimerRef.current = 0;
       const horiz = Math.cos(camPitchRef.current) * camDistRef.current;
       const vert = Math.sin(camPitchRef.current) * camDistRef.current + 1.5;
@@ -165,16 +174,31 @@ export function PlayerAndCamera() {
         headingRef.current = target.poseHeading;
       }
       manualLookCooldownRef.current = 3.2;
+      alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
       alignSettleTimerRef.current = 0;
       startTimedEmote('wave', 3.0);
       store.showToast(`Photo Snapshot! ${target.label}`);
     } else if (target.kind === 'golden-bell') {
       soundEngine.playGiftFanfare();
+      const alreadyHad = store.collectedBells.includes(target.id);
       store.collectBell(target.id);
-      const count = store.collectedBells.includes(target.id)
-        ? store.collectedBells.length
-        : store.collectedBells.length + 1;
-      store.showToast(`Golden Bell Collected! (${count}/${GOLDEN_BELLS.length})`);
+      const count = alreadyHad ? store.collectedBells.length : store.collectedBells.length + 1;
+      store.launchFirework(posRef.current.x, posRef.current.y, posRef.current.z);
+      if (count >= GOLDEN_BELLS.length) {
+        store.showToast('Aurora Blessing Unlocked! Sparkle aura + 15% glide speed!');
+      } else {
+        store.showToast(`Golden Bell Collected! (${count}/${GOLDEN_BELLS.length})`);
+      }
+    } else if (target.kind === 'firework-crate') {
+      soundEngine.playGiftFanfare();
+      startTimedEmote('wave', 1.8);
+      store.launchFirework(posRef.current.x, posRef.current.y, posRef.current.z);
+      store.showToast('Sky Fireworks launched over the Winter Kingdom!');
+    } else if (target.kind === 'reindeer-pet') {
+      soundEngine.playMagicChime();
+      store.petReindeer();
+      startTimedEmote('wave', 2.0);
+      store.showToast(`${target.label}! They love the holiday cheer!`);
     } else if (target.kind === 'lantern') {
       soundEngine.playMagicChime();
       store.releaseLantern();
@@ -248,11 +272,12 @@ export function PlayerAndCamera() {
       const dy = e.clientY - lastPointerRef.current.y;
       lastPointerRef.current = { x: e.clientX, y: e.clientY };
       if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-        manualLookCooldownRef.current = 1.6;
+        manualLookCooldownRef.current = 2.8;
+        alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
         alignSettleTimerRef.current = 0;
       }
-      camYawRef.current -= dx * 0.0065;
-      camPitchRef.current = THREE.MathUtils.clamp(camPitchRef.current + dy * 0.005, 0.08, 1.05);
+      camYawRef.current -= dx * 0.006;
+      camPitchRef.current = THREE.MathUtils.clamp(camPitchRef.current + dy * 0.0046, 0.08, 0.95);
     };
     const onPointerUp = () => {
       draggingRef.current = false;
@@ -296,69 +321,32 @@ export function PlayerAndCamera() {
       return;
     }
 
-    // 2. GRAND PALACE INTERACTIVE MOVIE REUNION & WISH REVEAL
+    // 2. GRAND PALACE AUTOMATIC MOVIE REUNION & WISH REVEAL
     if (phase === 'cinema-reunion' || phase === 'wish-reveal') {
       const palaceY = getWalkableHeight(PALACE_SANTA_BASE[0], PALACE_SANTA_BASE[2]);
       const baseZ = PALACE_SANTA_BASE[2];
 
-      if (phase === 'wish-reveal' || activeShot === 'arrival') {
-        posRef.current.set(0, palaceY, -144.8);
-        headingRef.current = Math.PI;
-        const flying = phase === 'cinema-reunion' && store.arrivalElapsed < ARRIVAL_DURATION;
-        if (flying) {
-          const p = Math.min(1, store.arrivalElapsed / ARRIVAL_DURATION);
-          const ease = 1 - Math.pow(1 - p, 2);
-          const sleighY = palaceY + Math.pow(1 - p, 2.2) * 18;
-          const sleighX = THREE.MathUtils.lerp(16, 0, ease);
-          const sleighZ = THREE.MathUtils.lerp(-180, -150, ease);
-          const targetCam = new THREE.Vector3(6.2, palaceY + 3.2, -139.5);
-          camPosSmooth.current.lerp(targetCam, delta * 3.5);
-          camLookSmooth.current.lerp(new THREE.Vector3(sleighX, sleighY + 1.1, sleighZ), delta * 4.5);
-        } else {
-          const targetCam = new THREE.Vector3(4.2, palaceY + 2.2, -142.2);
-          const lookAt = new THREE.Vector3(0, palaceY + 1.4, -149.2);
-          camPosSmooth.current.lerp(targetCam, delta * 3.0);
-          camLookSmooth.current.lerp(lookAt, delta * 3.6);
-        }
-      } else if (activeShot === 'dance') {
-        const spin = t * 1.05;
-        const radius = 0.36;
-        posRef.current.set(-Math.sin(spin) * radius, palaceY, baseZ - Math.cos(spin) * radius);
-        headingRef.current = spin;
-        const orbitCam = new THREE.Vector3(
-          Math.sin(t * 0.4) * 4.2,
-          palaceY + 2.0,
-          baseZ + Math.cos(t * 0.4) * 4.2,
-        );
-        camPosSmooth.current.lerp(orbitCam, delta * 3.2);
-        camLookSmooth.current.lerp(new THREE.Vector3(0, palaceY + 1.25, baseZ), delta * 4.5);
-      } else if (activeShot === 'dip') {
-        posRef.current.set(0, palaceY, baseZ - 0.14);
-        headingRef.current = 0;
-        const dipCam = new THREE.Vector3(
-          Math.sin(t * 0.28) * 2.25,
-          palaceY + 1.38,
-          baseZ + Math.cos(t * 0.28) * 1.5,
-        );
-        camPosSmooth.current.lerp(dipCam, delta * 3.2);
-        camLookSmooth.current.lerp(new THREE.Vector3(0, palaceY + 1.08, baseZ), delta * 5.0);
-      } else if (activeShot === 'kiss') {
-        // Priiiii stands at z = baseZ - 0.19 facing +Z (0.38m face-to-face kiss spacing)
-        posRef.current.set(0, palaceY, baseZ - 0.19);
-        headingRef.current = 0;
-        const kissCam = new THREE.Vector3(
-          Math.cos(t * 0.25) * 1.55,
-          palaceY + 1.44,
-          baseZ + Math.sin(t * 0.25) * 0.45,
-        );
-        camPosSmooth.current.lerp(kissCam, delta * 3.5);
-        camLookSmooth.current.lerp(new THREE.Vector3(0, palaceY + 1.42, baseZ), delta * 5.5);
-      } else if (activeShot === 'embrace') {
-        posRef.current.set(0.24, palaceY, baseZ);
+      if (phase === 'wish-reveal') {
+        posRef.current.set(0.35, palaceY, baseZ + 0.15);
         headingRef.current = 0.08;
-        const embCam = new THREE.Vector3(2.2, palaceY + 1.65, baseZ + 3.6);
-        camPosSmooth.current.lerp(embCam, delta * 3.0);
-        camLookSmooth.current.lerp(new THREE.Vector3(0, palaceY + 1.3, baseZ - 1.5), delta * 4.5);
+        const targetCam = new THREE.Vector3(2.8, palaceY + 2.15, baseZ + 4.8);
+        const lookAt = new THREE.Vector3(0, palaceY + 1.45, baseZ - 0.6);
+        camPosSmooth.current.lerp(targetCam, Math.min(1, delta * 2.8));
+        camLookSmooth.current.lerp(lookAt, Math.min(1, delta * 3.5));
+      } else {
+        const frame = evaluateReunionDirector(reunionRuntime.elapsed, palaceY, baseZ);
+        posRef.current.set(frame.priiiiiPos.x, frame.priiiiiPos.y, frame.priiiiiPos.z);
+        headingRef.current = frame.priiiiiYaw;
+
+        const lerpRate = frame.shot === 'kiss' ? 2.6 : 3.1;
+        camPosSmooth.current.lerp(
+          new THREE.Vector3(frame.camPos.x, frame.camPos.y, frame.camPos.z),
+          Math.min(1, delta * lerpRate),
+        );
+        camLookSmooth.current.lerp(
+          new THREE.Vector3(frame.camLook.x, frame.camLook.y, frame.camLook.z),
+          Math.min(1, delta * (lerpRate + 1.2)),
+        );
       }
 
       if (playerGroupRef.current) {
@@ -374,20 +362,23 @@ export function PlayerAndCamera() {
     const keys = keysRef.current;
     const lookDelta = store.consumeMobileLookDelta();
     if (lookDelta.x !== 0 || lookDelta.y !== 0) {
-      camYawRef.current -= lookDelta.x * 0.008;
-      camPitchRef.current = THREE.MathUtils.clamp(camPitchRef.current + lookDelta.y * 0.006, 0.08, 1.05);
-      manualLookCooldownRef.current = 1.6;
+      camYawRef.current -= lookDelta.x * 0.0075;
+      camPitchRef.current = THREE.MathUtils.clamp(camPitchRef.current + lookDelta.y * 0.0055, 0.08, 0.95);
+      manualLookCooldownRef.current = 2.8;
+      alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
       alignSettleTimerRef.current = 0;
     }
 
     if (keys['KeyQ'] || keys['ArrowLeft']) {
-      camYawRef.current += 1.9 * delta;
-      manualLookCooldownRef.current = 1.6;
+      camYawRef.current += 1.75 * delta;
+      manualLookCooldownRef.current = 2.8;
+      alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
       alignSettleTimerRef.current = 0;
     }
     if (keys['KeyR'] || keys['ArrowRight']) {
-      camYawRef.current -= 1.9 * delta;
-      manualLookCooldownRef.current = 1.6;
+      camYawRef.current -= 1.75 * delta;
+      manualLookCooldownRef.current = 2.8;
+      alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
       alignSettleTimerRef.current = 0;
     }
 
@@ -442,11 +433,13 @@ export function PlayerAndCamera() {
     let targetVelZ = 0;
     let desiredHeading: number | null = null;
 
+    const auroraSpeedBoost = store.collectedBells.length >= GOLDEN_BELLS.length ? 1.15 : 1.0;
+
     if (hasManualInput) {
       const inputMag = Math.min(1, Math.hypot(inputForward, inputRight));
       const isRunning = Boolean(keys['ShiftLeft'] || keys['ShiftRight']) && inputMag > 0.1;
-      // Calibrated relaxed stroll walk (3.1 m/s) vs energetic Shift-run (7.8 m/s)
-      const maxSpeed = isRunning ? 7.8 : 3.1;
+      // Calibrated relaxed stroll walk (3.1 m/s) vs energetic Shift-run (7.8 m/s), +15% with Aurora Blessing
+      const maxSpeed = (isRunning ? 7.8 : 3.1) * auroraSpeedBoost;
 
       const camForwardX = -Math.sin(camYawRef.current);
       const camForwardZ = -Math.cos(camYawRef.current);
@@ -503,10 +496,12 @@ export function PlayerAndCamera() {
         isAutoWalking: Boolean(store.autoWalkTarget),
         isDraggingCamera: draggingRef.current,
         manualLookCooldown: manualLookCooldownRef.current,
+        alignDelayTimer: alignDelayTimerRef.current,
         alignSettleTimer: alignSettleTimerRef.current,
       });
       camYawRef.current = align.nextCamYaw;
       manualLookCooldownRef.current = align.nextManualLookCooldown;
+      alignDelayTimerRef.current = align.nextAlignDelayTimer;
       alignSettleTimerRef.current = align.nextAlignSettleTimer;
     }
 
@@ -629,13 +624,17 @@ export function PlayerAndCamera() {
       }
     }
 
+    const lookAhead = 0.65 * speedRatio;
+    const lookTargetX = posRef.current.x + Math.sin(headingRef.current) * lookAhead;
+    const lookTargetZ = posRef.current.z + Math.cos(headingRef.current) * lookAhead;
+
     camPosSmooth.current.lerp(
       new THREE.Vector3(desiredCamX, desiredCamY, desiredCamZ),
-      Math.min(1, delta * 9),
+      Math.min(1, delta * 5.6),
     );
     camLookSmooth.current.lerp(
-      new THREE.Vector3(posRef.current.x, posRef.current.y + 1.4, posRef.current.z),
-      Math.min(1, delta * 12),
+      new THREE.Vector3(lookTargetX, posRef.current.y + 1.48, lookTargetZ),
+      Math.min(1, delta * 7.8),
     );
 
     if (traumaRef.current > 0.001) {
@@ -679,9 +678,13 @@ export function PlayerAndCamera() {
       if (db < 1.5) {
         soundEngine.playGiftFanfare();
         store.collectBell(bell.id);
-        store.showToast(
-          `Golden Bell Collected! (${store.collectedBells.length + 1}/${GOLDEN_BELLS.length})`,
-        );
+        const nextCount = store.collectedBells.length + 1;
+        store.launchFirework(posRef.current.x, posRef.current.y, posRef.current.z);
+        if (nextCount >= GOLDEN_BELLS.length) {
+          store.showToast('Aurora Blessing Unlocked! Sparkle aura + 15% glide speed!');
+        } else {
+          store.showToast(`Golden Bell Collected! (${nextCount}/${GOLDEN_BELLS.length})`);
+        }
       }
     }
 
@@ -719,6 +722,19 @@ export function PlayerAndCamera() {
             spec.position[1] + spec.poseOffset[1],
           ],
           poseHeading: spec.poseHeading,
+        };
+      }
+    }
+
+    for (const crate of FIREWORK_CRATES) {
+      const df = Math.hypot(posRef.current.x - crate.x, posRef.current.z - crate.z);
+      if (df < 3.6 && df < bestDist) {
+        bestDist = df;
+        bestTarget = {
+          id: crate.id,
+          label: crate.label,
+          sublabel: crate.sublabel,
+          kind: 'firework-crate',
         };
       }
     }
@@ -837,6 +853,34 @@ export function PlayerAndCamera() {
         label: 'Open Your Christmas Present',
         sublabel: 'Grand Christmas Palace',
         kind: 'gift',
+      };
+    }
+
+    const dRudolph = Math.hypot(
+      posRef.current.x - RUDOLPH_PARK_POS[0],
+      posRef.current.z - RUDOLPH_PARK_POS[1],
+    );
+    if (dRudolph < 3.4 && dRudolph < bestDist) {
+      bestDist = dRudolph;
+      bestTarget = {
+        id: 'pet-rudolph',
+        label: 'Pet Rudolph',
+        sublabel: 'Grand Christmas Palace',
+        kind: 'reindeer-pet',
+      };
+    }
+
+    const dDasher = Math.hypot(
+      posRef.current.x - DASHER_PARK_POS[0],
+      posRef.current.z - DASHER_PARK_POS[1],
+    );
+    if (dDasher < 3.4 && dDasher < bestDist) {
+      bestDist = dDasher;
+      bestTarget = {
+        id: 'pet-dasher',
+        label: 'Pet Dasher',
+        sublabel: 'Grand Christmas Palace',
+        kind: 'reindeer-pet',
       };
     }
 

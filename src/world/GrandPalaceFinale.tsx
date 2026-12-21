@@ -2,14 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
-import { useGameStore } from '../state/useGameStore';
+import {
+  ARRIVAL_FLIGHT_DURATION,
+  evaluateReunionDirector,
+  reunionRuntime,
+} from '../game/reunionDirector';
+import { useGameStore, type RomanticShotId } from '../state/useGameStore';
 import { getWalkableHeight } from './terrainMath';
 import { ReindeerCharacter } from './ReindeerCharacter';
 import { SantaCharacter, type SantaActionMode } from './SantaCharacter';
 
 export const PALACE_SANTA_BASE: [number, number, number] = [0, 2.8, -149];
 export const PALACE_GIFT_POS: [number, number, number] = [2.4, 3.25, -151];
-export const ARRIVAL_DURATION = 4.2;
+export const ARRIVAL_DURATION = ARRIVAL_FLIGHT_DURATION;
+export const RUDOLPH_PARK_POS: [number, number] = [-4.4, -152.5];
+export const DASHER_PARK_POS: [number, number] = [4.6, -152.5];
 
 function FestiveSleighMesh() {
   return (
@@ -98,7 +105,7 @@ function PalaceHeartRing({ baseY }: { baseY: number }) {
     <group ref={ringRef} position={[0, baseY + 1.85, PALACE_SANTA_BASE[2]]}>
       {Array.from({ length: 14 }).map((_, i) => {
         const ang = (i / 14) * Math.PI * 2;
-        const rad = 1.95 + (i % 2) * 0.45;
+        const rad = 2.05 + (i % 2) * 0.48;
         return (
           <group key={i} position={[Math.cos(ang) * rad, 0, Math.sin(ang) * rad]}>
             <mesh geometry={heartGeo} scale={i % 2 === 0 ? 1.05 : 0.8}>
@@ -192,60 +199,101 @@ function PalaceFireworks({ baseY }: { baseY: number }) {
 
 /**
  * Persistently mounted Santa Divyam, Festive Sleigh & Reindeer team at the Grand Palace.
- * During `cinema-reunion` (`activeShot === 'arrival'`), Santa rides the sleigh down from the night sky
- * with galloping reindeer at 60 FPS, then steps onto the palace terrace for the Kiss, Waltz, Dip, and Embrace.
+ * During `cinema-reunion`, automatically plays the full romantic movie sequence
+ * (`arrival -> dance w/ twirl -> dip -> kiss -> embrace -> wish-reveal`) off a single clock.
  */
 export function GrandPalaceFinale() {
   const phase = useGameStore((s) => s.phase);
   const activeShot = useGameStore((s) => s.activeShot);
   const playerPosition = useGameStore((s) => s.playerPosition);
+  const reindeerPets = useGameStore((s) => s.reindeerPets);
 
   const santaGroupRef = useRef<THREE.Group>(null);
   const sleighGroupRef = useRef<THREE.Group>(null);
   const rudolphGroupRef = useRef<THREE.Group>(null);
   const dasherGroupRef = useRef<THREE.Group>(null);
+  const spotLightRef = useRef<THREE.PointLight>(null);
 
-  const arrivalTimerRef = useRef(0);
-  const lastReportRef = useRef(0);
+  const lastReportRef = useRef(-1);
+  const lastShotRef = useRef<RomanticShotId>('arrival');
+  const finishTriggeredRef = useRef(false);
+  const lastPetCountRef = useRef(reindeerPets);
+  const petJoyTimerRef = useRef(0);
   const [arrivedLanded, setArrivedLanded] = useState(false);
+  const [reindeerJoyful, setReindeerJoyful] = useState(false);
 
   const baseY = getWalkableHeight(PALACE_SANTA_BASE[0], PALACE_SANTA_BASE[2]);
-  const r1Y = getWalkableHeight(-4.4, -152.5);
-  const r2Y = getWalkableHeight(4.6, -152.5);
+  const r1Y = getWalkableHeight(RUDOLPH_PARK_POS[0], RUDOLPH_PARK_POS[1]);
+  const r2Y = getWalkableHeight(DASHER_PARK_POS[0], DASHER_PARK_POS[1]);
 
   useEffect(() => {
-    if (phase === 'cinema-reunion' && activeShot === 'arrival') {
-      arrivalTimerRef.current = 0;
-      lastReportRef.current = 0;
+    if (phase === 'cinema-reunion') {
+      reunionRuntime.elapsed = 0;
+      lastReportRef.current = -1;
+      lastShotRef.current = 'arrival';
+      finishTriggeredRef.current = false;
       setArrivedLanded(false);
+    } else {
+      reunionRuntime.elapsed = 0;
+      finishTriggeredRef.current = false;
     }
-  }, [phase, activeShot]);
+  }, [phase]);
+
+  useEffect(() => {
+    if (reindeerPets > lastPetCountRef.current) {
+      lastPetCountRef.current = reindeerPets;
+      petJoyTimerRef.current = 2.4;
+      setReindeerJoyful(true);
+    }
+  }, [reindeerPets]);
 
   useFrame((state, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
     const t = state.clock.elapsedTime;
+    const store = useGameStore.getState();
 
-    const isArrivalFlight = phase === 'cinema-reunion' && activeShot === 'arrival';
-
-    if (isArrivalFlight) {
-      arrivalTimerRef.current = Math.min(ARRIVAL_DURATION + 1, arrivalTimerRef.current + dt);
-      const elapsed = arrivalTimerRef.current;
-      const p = Math.min(1, elapsed / ARRIVAL_DURATION);
-      const landed = p >= 1;
-
-      if (landed !== arrivedLanded) {
-        setArrivedLanded(landed);
+    // Update playful reindeer petting hop timer
+    if (petJoyTimerRef.current > 0) {
+      petJoyTimerRef.current = Math.max(0, petJoyTimerRef.current - dt);
+      if (petJoyTimerRef.current === 0 && reindeerJoyful) {
+        setReindeerJoyful(false);
       }
-      if (elapsed - lastReportRef.current > 0.12 || landed) {
-        lastReportRef.current = elapsed;
-        useGameStore.getState().setArrivalElapsed(Math.min(ARRIVAL_DURATION, elapsed));
+    }
+
+    if (phase === 'cinema-reunion') {
+      reunionRuntime.elapsed += dt;
+      const frame = evaluateReunionDirector(reunionRuntime.elapsed, baseY, PALACE_SANTA_BASE[2]);
+
+      if (frame.arrivedLanded !== arrivedLanded) {
+        setArrivedLanded(frame.arrivedLanded);
       }
 
-      if (!landed && sleighGroupRef.current && santaGroupRef.current && rudolphGroupRef.current && dasherGroupRef.current) {
-        // Smooth cubic ease-out sky swoop from [18, baseY+20, -184] -> [0, baseY, -150.5]
+      if (
+        reunionRuntime.elapsed - lastReportRef.current >= 0.12 ||
+        frame.shot !== lastShotRef.current ||
+        frame.finished
+      ) {
+        lastReportRef.current = reunionRuntime.elapsed;
+        lastShotRef.current = frame.shot;
+        store.setReunionState(
+          reunionRuntime.elapsed,
+          frame.shot,
+          frame.chapterLabel,
+          frame.progress,
+          frame.dialogueIndex,
+        );
+      }
+
+      if (frame.finished && !finishTriggeredRef.current) {
+        finishTriggeredRef.current = true;
+        store.openWishReveal();
+      }
+
+      if (frame.isFlying && sleighGroupRef.current && santaGroupRef.current && rudolphGroupRef.current && dasherGroupRef.current) {
+        const p = Math.min(1, reunionRuntime.elapsed / ARRIVAL_FLIGHT_DURATION);
         const ease = 1 - Math.pow(1 - p, 3);
         const sx = THREE.MathUtils.lerp(18, 0, ease);
-        const sz = THREE.MathUtils.lerp(-184, -150.5, ease);
+        const sz = THREE.MathUtils.lerp(PALACE_SANTA_BASE[2] - 35, PALACE_SANTA_BASE[2] - 1.5, ease);
         const sy = baseY + Math.pow(1 - p, 2.2) * 20.5 + Math.sin(p * Math.PI) * 1.6;
         const yaw = THREE.MathUtils.lerp(-0.42, 0, ease);
         const pitch = Math.sin(p * Math.PI) * -0.18;
@@ -253,11 +301,9 @@ export function GrandPalaceFinale() {
         sleighGroupRef.current.position.set(sx, sy, sz);
         sleighGroupRef.current.rotation.set(pitch, yaw, 0);
 
-        // Santa seated inside the sleigh during sky descent
-        santaGroupRef.current.position.set(sx, sy + 0.42, sz - 0.15);
-        santaGroupRef.current.rotation.set(pitch, yaw, 0);
+        santaGroupRef.current.position.set(frame.santaPos.x, frame.santaPos.y, frame.santaPos.z);
+        santaGroupRef.current.rotation.set(pitch, frame.santaYaw, 0);
 
-        // Harness Rudolph & Dasher 3.1m ahead of sleigh nose
         const fwdX = Math.sin(yaw);
         const fwdZ = Math.cos(yaw);
         const rightX = Math.cos(yaw);
@@ -279,58 +325,54 @@ export function GrandPalaceFinale() {
         dasherGroupRef.current.rotation.y = yaw;
         return;
       }
+
+      // Park sleigh & reindeer neatly beside the palace once landed
+      if (sleighGroupRef.current) {
+        sleighGroupRef.current.position.set(6.2, baseY, -153.2);
+        sleighGroupRef.current.rotation.set(0, -0.45, 0);
+      }
+      if (rudolphGroupRef.current) {
+        rudolphGroupRef.current.position.set(RUDOLPH_PARK_POS[0], r1Y, RUDOLPH_PARK_POS[1]);
+        rudolphGroupRef.current.rotation.y = 0.28;
+      }
+      if (dasherGroupRef.current) {
+        dasherGroupRef.current.position.set(DASHER_PARK_POS[0], r2Y, DASHER_PARK_POS[1]);
+        dasherGroupRef.current.rotation.y = -0.35;
+      }
+
+      // Apply exact director position & heading for Santa
+      if (santaGroupRef.current) {
+        santaGroupRef.current.position.set(frame.santaPos.x, frame.santaPos.y, frame.santaPos.z);
+        santaGroupRef.current.rotation.set(0, frame.santaYaw, 0);
+      }
+
+      if (spotLightRef.current) {
+        const pulse = 1.6 + Math.sin(t * 2.8) * 0.35;
+        spotLightRef.current.intensity =
+          frame.shot === 'kiss' ? pulse * 1.45 : frame.shot === 'dance' || frame.shot === 'dip' ? pulse * 1.15 : 0.7;
+      }
+      return;
     }
 
-    // Sleigh parked cleanly beside the Palace Forecourt once landed or during exploration
+    // Exploration / Wish Reveal parked state
+    const hop = petJoyTimerRef.current > 0 ? Math.abs(Math.sin(t * 8.5)) * 0.24 * Math.min(1, petJoyTimerRef.current) : 0;
+
     if (sleighGroupRef.current) {
       sleighGroupRef.current.position.set(6.2, baseY, -153.2);
       sleighGroupRef.current.rotation.set(0, -0.45, 0);
     }
     if (rudolphGroupRef.current) {
-      rudolphGroupRef.current.position.set(-4.4, r1Y, -152.5);
+      rudolphGroupRef.current.position.set(RUDOLPH_PARK_POS[0], r1Y + hop, RUDOLPH_PARK_POS[1]);
       rudolphGroupRef.current.rotation.y = 0.28;
     }
     if (dasherGroupRef.current) {
-      dasherGroupRef.current.position.set(4.6, r2Y, -152.5);
+      dasherGroupRef.current.position.set(DASHER_PARK_POS[0], r2Y + hop * 0.8, DASHER_PARK_POS[1]);
       dasherGroupRef.current.rotation.y = -0.35;
     }
-
-    if (!santaGroupRef.current) return;
-    santaGroupRef.current.rotation.set(0, 0, 0);
-
-    if (phase === 'cinema-reunion') {
-      if (activeShot === 'dance') {
-        const spin = t * 1.05;
-        const radius = 0.36;
-        santaGroupRef.current.position.set(
-          Math.sin(spin) * radius,
-          baseY,
-          PALACE_SANTA_BASE[2] + Math.cos(spin) * radius,
-        );
-        santaGroupRef.current.rotation.y = spin + Math.PI;
-        return;
-      }
-      if (activeShot === 'dip') {
-        santaGroupRef.current.position.set(0, baseY, PALACE_SANTA_BASE[2] + 0.14);
-        santaGroupRef.current.rotation.y = Math.PI;
-        return;
-      }
-      if (activeShot === 'kiss') {
-        // Matched 0.38m face-to-face spacing (+0.19m for Santa, -0.19m for Priiiii)
-        santaGroupRef.current.position.set(0, baseY, PALACE_SANTA_BASE[2] + 0.19);
-        santaGroupRef.current.rotation.y = Math.PI;
-        return;
-      }
-      if (activeShot === 'embrace') {
-        santaGroupRef.current.position.set(-0.24, baseY, PALACE_SANTA_BASE[2]);
-        santaGroupRef.current.rotation.y = -0.08;
-        return;
-      }
+    if (santaGroupRef.current) {
+      santaGroupRef.current.position.set(PALACE_SANTA_BASE[0], baseY, PALACE_SANTA_BASE[2]);
+      santaGroupRef.current.rotation.set(0, 0, 0);
     }
-
-    // Default / Arrival-Landed / Wish Reveal stance facing Priiiii (+Z)
-    santaGroupRef.current.position.set(PALACE_SANTA_BASE[0], baseY, PALACE_SANTA_BASE[2]);
-    santaGroupRef.current.rotation.y = 0;
   });
 
   const distToPlayer = Math.hypot(
@@ -369,7 +411,7 @@ export function GrandPalaceFinale() {
         />
       </group>
 
-      {/* Pre-warmed Sleigh (flies during arrival, parks beside Palace otherwise) */}
+      {/* Pre-warmed Sleigh */}
       <group ref={sleighGroupRef} position={[6.2, baseY, -153.2]} rotation={[0, -0.45, 0]}>
         <FestiveSleighMesh />
         {isFlyingIn && (
@@ -377,30 +419,44 @@ export function GrandPalaceFinale() {
         )}
       </group>
 
-      {/* Persistently mounted Reindeer team (gallop during arrival, stand beside Palace otherwise) */}
-      <group ref={rudolphGroupRef} position={[-4.4, r1Y, -152.5]} rotation={[0, 0.28, 0]}>
+      {/* Interactive Reindeer team (Rudolph & Dasher can be petted in exploration!) */}
+      <group ref={rudolphGroupRef} position={[RUDOLPH_PARK_POS[0], r1Y, RUDOLPH_PARK_POS[1]]} rotation={[0, 0.28, 0]}>
         <ReindeerCharacter
           position={[0, 0, 0]}
           rotationY={0}
-          animation={isFlyingIn ? 'trot' : 'idle'}
+          animation={isFlyingIn || reindeerJoyful ? 'trot' : 'idle'}
           rudolph
           phase={0.3}
-          speed={isFlyingIn ? 1.5 : 1}
+          speed={isFlyingIn ? 1.5 : reindeerJoyful ? 1.2 : 1}
         />
+        {reindeerJoyful && (
+          <Sparkles count={18} scale={[1.8, 1.5, 1.8]} position={[0, 1.2, 0]} size={3.2} speed={0.9} color="#ff8fb3" />
+        )}
       </group>
-      <group ref={dasherGroupRef} position={[4.6, r2Y, -152.5]} rotation={[0, -0.35, 0]}>
+      <group ref={dasherGroupRef} position={[DASHER_PARK_POS[0], r2Y, DASHER_PARK_POS[1]]} rotation={[0, -0.35, 0]}>
         <ReindeerCharacter
           position={[0, 0, 0]}
           rotationY={0}
-          animation={isFlyingIn ? 'trot' : 'graze'}
+          animation={isFlyingIn || reindeerJoyful ? 'trot' : 'graze'}
           phase={1.8}
-          speed={isFlyingIn ? 1.5 : 1}
+          speed={isFlyingIn ? 1.5 : reindeerJoyful ? 1.15 : 1}
         />
+        {reindeerJoyful && (
+          <Sparkles count={18} scale={[1.8, 1.5, 1.8]} position={[0, 1.2, 0]} size={3.2} speed={0.9} color="#ffd98c" />
+        )}
       </group>
 
-      {/* Romantic Golden Mistletoe, Heart Ring & Rose-Gold Sparkles during Reunion */}
+      {/* Romantic Golden Mistletoe, Warm Rose-Gold Spotlight & Heart Ring */}
       {showRomanceVisuals && (
         <>
+          <pointLight
+            ref={spotLightRef}
+            position={[0, baseY + 3.2, PALACE_SANTA_BASE[2] + 0.8]}
+            color={activeShot === 'kiss' ? '#ff9cbd' : '#ffd59a'}
+            intensity={1.6}
+            distance={10}
+            decay={2}
+          />
           <group position={[0, baseY + 2.45, PALACE_SANTA_BASE[2]]}>
             <mesh>
               <sphereGeometry args={[0.14, 10, 10]} />
@@ -411,11 +467,11 @@ export function GrandPalaceFinale() {
               <meshStandardMaterial color="#ff4769" emissive="#ff3b6b" emissiveIntensity={1.6} />
             </mesh>
             <Sparkles
-              count={32}
-              scale={[2.4, 1.8, 2.4]}
+              count={36}
+              scale={[2.6, 1.9, 2.6]}
               position={[0, -0.95, 0]}
-              size={3.4}
-              speed={0.5}
+              size={3.6}
+              speed={0.55}
               color={activeShot === 'kiss' || activeShot === 'dip' ? '#ff8fb3' : '#ffd98c'}
             />
           </group>

@@ -14,7 +14,7 @@ export type GamePhase =
   | 'wish-reveal';
 
 export type RomanticShotId = 'arrival' | 'dance' | 'dip' | 'kiss' | 'embrace';
-export type GraphicsQuality = 'balanced' | 'high';
+export type GraphicsQuality = 'performance' | 'balanced' | 'high';
 export type EmoteTriggerMode = 'dance' | 'kiss' | 'twirl' | 'wave' | 'recoil' | 'throw';
 
 export interface GraphicsSettings {
@@ -73,6 +73,8 @@ interface GameStore {
   reunionCompleted: boolean;
   assetsReady: boolean;
   loadProgress: number;
+  sceneBootReady: boolean;
+  introVideoActive: boolean;
 
   // Database-backed content (Supabase + JSON fallback)
   memories: MemoryRecord[];
@@ -120,6 +122,8 @@ interface GameStore {
 
   setPhase: (phase: GamePhase) => void;
   setAssetsReady: (ready: boolean, progress: number) => void;
+  setSceneBootReady: (ready: boolean) => void;
+  setIntroVideoActive: (active: boolean) => void;
   setCurrentZone: (zone: ZoneId) => void;
   setMemories: (memories: MemoryRecord[]) => void;
   setStoryConfig: (cfg: StoryConfigRecord) => void;
@@ -198,6 +202,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
   reunionCompleted: false,
   assetsReady: false,
   loadProgress: 0,
+  sceneBootReady: false,
+  introVideoActive: true,
 
   memories: [],
   storyConfig: EMPTY_STORY_CONFIG,
@@ -231,10 +237,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
   toastMessage: null,
 
   graphics: {
-    quality: 'balanced',
+    quality: 'high',
     shadows: true,
     bloom: true,
-    snowIntensity: 0.75,
+    snowIntensity: 1.05,
   },
   audio: {
     muted: false,
@@ -255,6 +261,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ phase });
   },
   setAssetsReady: (assetsReady, loadProgress) => set({ assetsReady, loadProgress }),
+  setSceneBootReady: (sceneBootReady) => set({ sceneBootReady }),
+  setIntroVideoActive: (introVideoActive) => set({ introVideoActive }),
   setCurrentZone: (zone) => {
     if (zone === get().currentZone) return;
     set({ currentZone: zone });
@@ -368,7 +376,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
   updateGraphics: (partial) =>
     set((s) => {
       const next = { ...s.graphics, ...partial };
-      if (partial.quality === 'balanced') {
+      if (partial.quality === 'performance') {
+        next.shadows = false;
+        next.bloom = false;
+        next.snowIntensity = 0.55;
+      } else if (partial.quality === 'balanced') {
         next.shadows = true;
         next.bloom = true;
         next.snowIntensity = 0.7;

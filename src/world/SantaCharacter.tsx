@@ -11,6 +11,7 @@ import {
   captureRigRestPose,
   type HumanoidClipName,
 } from '../player/rigAnimations';
+import { loadRetargetedMixamoClip, SANTA_MIXAMO_CLIPS } from '../player/mixamoRetarget';
 
 export type SantaActionMode = 'idle' | 'wave' | 'carrying-gift' | 'walk' | 'run' | RomanticShotId | 'sleigh-ride';
 
@@ -76,7 +77,7 @@ function RiggedSantaCharacter({
   const actionsRef = useRef<Partial<Record<HumanoidClipName, THREE.AnimationAction>>>({});
   const currentClipRef = useRef<HumanoidClipName | null>(null);
 
-  const { cloned, clips, groundOffset } = useMemo(() => {
+  const { cloned, clips, rest, groundOffset } = useMemo(() => {
     const c = cloneSkeleton(gltf.scene);
     c.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
@@ -91,10 +92,10 @@ function RiggedSantaCharacter({
     const box = new THREE.Box3().setFromObject(c);
     const gOffset = Number.isFinite(box.min.y) ? -box.min.y : 0;
 
-    const rest = captureRigRestPose(c);
-    const builtClips = buildMissingHumanoidClips(gltf.animations, rest, 'santa');
+    const restPose = captureRigRestPose(c);
+    const builtClips = buildMissingHumanoidClips(gltf.animations, restPose, 'santa');
 
-    return { cloned: c, clips: builtClips, groundOffset: gOffset };
+    return { cloned: c, clips: builtClips, rest: restPose, groundOffset: gOffset };
   }, [gltf.scene, gltf.animations]);
 
   useEffect(() => {
@@ -110,13 +111,39 @@ function RiggedSantaCharacter({
     actionsRef.current = actions;
     currentClipRef.current = null;
 
+    // Hot-swap downloaded real Mixamo mocap clips for partner kiss & dance once parsed
+    let cancelled = false;
+    SANTA_MIXAMO_CLIPS.forEach((spec) => {
+      loadRetargetedMixamoClip(spec, cloned, rest, 'santa').then((mocapClip) => {
+        if (cancelled || !mocapClip || mixerRef.current !== mixer) return;
+        const oldAction = actionsRef.current[spec.clipName];
+        const wasActive = currentClipRef.current === spec.clipName;
+        const newAction = mixer.clipAction(mocapClip);
+        actionsRef.current[spec.clipName] = newAction;
+        if (wasActive) {
+          newAction.reset();
+          newAction.setEffectiveWeight(1);
+          const isOneShot = spec.clipName === 'romantic-kiss';
+          newAction.setLoop(isOneShot ? THREE.LoopOnce : THREE.LoopRepeat, isOneShot ? 1 : Infinity);
+          newAction.clampWhenFinished = isOneShot;
+          newAction.play();
+          if (oldAction && oldAction !== newAction) {
+            oldAction.crossFadeTo(newAction, 0.25, false);
+          }
+        } else if (oldAction) {
+          oldAction.stop();
+        }
+      });
+    });
+
     return () => {
+      cancelled = true;
       mixer.stopAllAction();
       mixerRef.current = null;
       actionsRef.current = {};
       currentClipRef.current = null;
     };
-  }, [cloned, clips]);
+  }, [cloned, clips, rest]);
 
   const targetClip: HumanoidClipName = (() => {
     if (mode === 'dance') return 'romantic-dance';

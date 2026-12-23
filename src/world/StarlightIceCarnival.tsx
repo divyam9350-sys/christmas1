@@ -641,38 +641,14 @@ export function StarlightIceCarnival() {
 
       {/* Carnival Holiday Cocoa & Gift Market Stall [97.5, 36.0] */}
       <group position={[97.5, marketY, 36.0]} rotation={[0, -0.82, 0]}>
-        <mesh position={[0, 0.55, 0]} castShadow>
-          <boxGeometry args={[4.2, 1.1, 1.6]} />
-          <meshStandardMaterial map={woodTex} roughness={0.82} />
-        </mesh>
-        {[-1.9, 1.9].map((px, i) => (
-          <mesh key={i} position={[px, 1.75, 0]} castShadow>
-            <cylinderGeometry args={[0.09, 0.09, 2.4, 8]} />
-            <meshStandardMaterial map={woodTex} />
-          </mesh>
-        ))}
-        <mesh position={[0, 2.95, 0.1]} rotation={[0.14, 0, 0]} castShadow>
-          <boxGeometry args={[4.5, 0.25, 2.1]} />
-          <meshStandardMaterial color="#b71c32" roughness={0.55} />
-        </mesh>
-        {[-1.5, -0.5, 0.5, 1.5].map((bx, i) => (
-          <mesh key={i} position={[bx, 2.75, 1.1]}>
-            <sphereGeometry args={[0.09, 8, 8]} />
-            <meshStandardMaterial
-              color={i % 2 === 0 ? '#ffe599' : '#80f5d0'}
-              emissive={i % 2 === 0 ? '#ffc247' : '#40e0b0'}
-              emissiveIntensity={2.5}
-            />
-          </mesh>
-        ))}
-        <WorldModel src="/world/props/christmas-fruitcake.glb" position={[-0.7, 1.12, 0.1]} targetHeight={0.42} />
-        <mesh position={[0.6, 1.25, 0.15]} castShadow>
-          <boxGeometry args={[0.36, 0.28, 0.36]} />
-          <meshStandardMaterial color="#f5cd73" roughness={0.35} />
-        </mesh>
-        <mesh position={[1.2, 1.22, -0.05]} castShadow>
-          <boxGeometry args={[0.28, 0.22, 0.28]} />
-          <meshStandardMaterial color="#218c62" roughness={0.4} />
+        <WorldModel
+          src="/world/downloaded/hot-cocoa-stand.glb"
+          position={[0, 0, -0.85]}
+          targetHeight={5.2}
+        />
+        <mesh position={[0, 2.55, 0.4]}>
+          <sphereGeometry args={[0.14, 8, 8]} />
+          <meshStandardMaterial color="#ffe599" emissive="#ffc247" emissiveIntensity={2.6} />
         </mesh>
 
         <group position={[0, 0, -0.45]}>

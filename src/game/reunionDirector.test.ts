@@ -34,7 +34,7 @@ test('reunion director transitions automatically across all 5 chapters', () => {
     kiss.santaPos.x - kiss.priiiiiPos.x,
     kiss.santaPos.z - kiss.priiiiiPos.z,
   );
-  assert.ok(kissDist > 0.2 && kissDist < 0.34, `Expected tight kiss spacing, got ${kissDist}`);
+  assert.ok(kissDist > 0.49 && kissDist < 0.55, `Expected exact lip-to-lip kiss spacing, got ${kissDist}`);
   // Camera views from the side profile (+X) so faces aren't occluded behind heads
   assert.ok(Math.abs(kiss.camPos.x) > 1.2, `Expected side-profile kiss cam, got x=${kiss.camPos.x}`);
 

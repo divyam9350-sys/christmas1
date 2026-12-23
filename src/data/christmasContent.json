@@ -1,5 +1,117 @@
 {
-  "memories": [],
+  "memories": [
+    {
+      "id": "memory-01",
+      "title": "Roses & That Smile",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__6__fc794518.jpeg",
+      "category": "favorite-moments",
+      "sortOrder": 1
+    },
+    {
+      "id": "memory-02",
+      "title": "Playful Wink",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__7__eb909794.jpeg",
+      "category": "favorite-moments",
+      "sortOrder": 2,
+      "rotationDeg": -90
+    },
+    {
+      "id": "memory-03",
+      "title": "Bouquet of Crimson Roses",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__8__9913c606.jpeg",
+      "category": "our-story",
+      "sortOrder": 3,
+      "rotationDeg": -90
+    },
+    {
+      "id": "memory-04",
+      "title": "Wrapped in Red Roses",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__9__df017bbf.jpeg",
+      "category": "our-story",
+      "sortOrder": 4
+    },
+    {
+      "id": "memory-05",
+      "title": "Crimson Glow",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__10__f6c35850.jpeg",
+      "category": "favorite-moments",
+      "sortOrder": 5
+    },
+    {
+      "id": "memory-06",
+      "title": "My Favorite Eyes",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__11__80722329.jpeg",
+      "category": "favorite-moments",
+      "sortOrder": 6
+    },
+    {
+      "id": "memory-07",
+      "title": "Silly Little Moment",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM_e1ba1590.jpeg",
+      "category": "dates",
+      "sortOrder": 7
+    },
+    {
+      "id": "memory-08",
+      "title": "Soft Pink Golden Hour",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__1__32102207.jpeg",
+      "category": "dates",
+      "sortOrder": 8
+    },
+    {
+      "id": "memory-09",
+      "title": "Pretty in Glasses",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__2__3752b7df.jpeg",
+      "category": "favorite-moments",
+      "sortOrder": 9
+    },
+    {
+      "id": "memory-10",
+      "title": "Double the Cuteness",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__3__a609563c.jpeg",
+      "category": "favorite-moments",
+      "sortOrder": 10
+    },
+    {
+      "id": "memory-11",
+      "title": "Cafe Date & Lilies",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__4__ec1ca0e8.jpeg",
+      "category": "dates",
+      "sortOrder": 11
+    },
+    {
+      "id": "memory-12",
+      "title": "Timeless & Traditional",
+      "dateLabel": "",
+      "caption": "",
+      "imageUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__5__19504176.jpeg",
+      "category": "our-story",
+      "sortOrder": 12,
+      "rotationDeg": -90
+    }
+  ],
   "storyConfig": {
     "herName": "Priiiii",
     "myName": "Divyam",
@@ -10,7 +122,7 @@
     "santaLine3": "",
     "wishHeadline": "",
     "wishDescription": "",
-    "wishPhotoUrl": "",
+    "wishPhotoUrl": "/assets/aistudio/WhatsApp_Image_2026-12-23_at_11.50.45_AM__6__fc794518.jpeg",
     "personalLetter": "",
     "closingMessage": ""
   }

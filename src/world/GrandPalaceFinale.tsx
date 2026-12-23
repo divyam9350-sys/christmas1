@@ -11,6 +11,7 @@ import { useGameStore, type RomanticShotId } from '../state/useGameStore';
 import { getWalkableHeight } from './terrainMath';
 import { ReindeerCharacter } from './ReindeerCharacter';
 import { SantaCharacter, type SantaActionMode } from './SantaCharacter';
+import { WorldModel } from './WorldModel';
 
 export const PALACE_SANTA_BASE: [number, number, number] = [0, 2.8, -149];
 export const PALACE_GIFT_POS: [number, number, number] = [2.4, 3.25, -151];
@@ -21,57 +22,13 @@ export const DASHER_PARK_POS: [number, number] = [4.6, -152.5];
 function FestiveSleighMesh() {
   return (
     <group name="FestiveSleigh">
-      {/* Curved Golden Runners */}
-      {[-0.78, 0.78].map((rx, idx) => (
-        <group key={idx} position={[rx, 0.1, 0]}>
-          <mesh position={[0, 0, 0]} castShadow>
-            <boxGeometry args={[0.08, 0.08, 2.65]} />
-            <meshStandardMaterial color="#f5cd73" metalness={0.85} roughness={0.22} />
-          </mesh>
-          <mesh position={[0, 0.24, 1.32]} rotation={[0.55, 0, 0]} castShadow>
-            <boxGeometry args={[0.08, 0.08, 0.65]} />
-            <meshStandardMaterial color="#f5cd73" metalness={0.85} roughness={0.22} />
-          </mesh>
-          {[-0.75, 0.65].map((pz, sIdx) => (
-            <mesh key={sIdx} position={[0, 0.22, pz]} castShadow>
-              <cylinderGeometry args={[0.04, 0.04, 0.42, 8]} />
-              <meshStandardMaterial color="#e0ae4e" metalness={0.8} roughness={0.25} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-
-      {/* Crimson Lacquered Sleigh Hull */}
-      <mesh position={[0, 0.62, -0.05]} castShadow receiveShadow>
-        <boxGeometry args={[1.55, 0.62, 2.2]} />
-        <meshPhysicalMaterial color="#a61326" roughness={0.28} clearcoat={0.75} clearcoatRoughness={0.18} />
-      </mesh>
-      {/* High Backrest */}
-      <mesh position={[0, 1.15, -1.02]} rotation={[-0.18, 0, 0]} castShadow>
-        <boxGeometry args={[1.58, 0.78, 0.22]} />
-        <meshPhysicalMaterial color="#8f1020" roughness={0.3} clearcoat={0.7} />
-      </mesh>
-      {/* Gold Trim Rails */}
-      <mesh position={[0, 0.94, 0]} castShadow>
-        <boxGeometry args={[1.64, 0.08, 2.26]} />
-        <meshStandardMaterial color="#ffd578" metalness={0.85} roughness={0.2} />
-      </mesh>
-      {/* Velvet Bench Cushion */}
-      <mesh position={[0, 0.76, -0.15]}>
-        <boxGeometry args={[1.38, 0.2, 1.05]} />
-        <meshStandardMaterial color="#4f0d1b" roughness={0.85} />
-      </mesh>
-      {/* Gift Sack in Back of Sleigh */}
-      <mesh position={[-0.32, 1.12, -0.68]} castShadow>
-        <sphereGeometry args={[0.42, 12, 12]} />
-        <meshStandardMaterial color="#59351e" roughness={0.88} />
-      </mesh>
-      <mesh position={[0.35, 1.05, -0.72]} rotation={[0.1, 0.3, 0]} castShadow>
-        <boxGeometry args={[0.38, 0.34, 0.38]} />
-        <meshStandardMaterial color="#20784e" roughness={0.4} />
-      </mesh>
-      {/* Front Sleigh Lantern */}
-      <mesh position={[0, 1.02, 1.12]}>
+      <WorldModel
+        src="/world/downloaded/santas-sleigh.glb"
+        targetFootprint={3.4}
+        rotation={[0, 0, 0]}
+      />
+      {/* Warm golden front sleigh lantern glow */}
+      <mesh position={[0, 1.15, 1.55]}>
         <sphereGeometry args={[0.14, 10, 10]} />
         <meshStandardMaterial color="#ffe9a6" emissive="#ffc44d" emissiveIntensity={3.2} />
       </mesh>
@@ -205,7 +162,13 @@ function PalaceFireworks({ baseY }: { baseY: number }) {
 export function GrandPalaceFinale() {
   const phase = useGameStore((s) => s.phase);
   const activeShot = useGameStore((s) => s.activeShot);
-  const playerPosition = useGameStore((s) => s.playerPosition);
+  const nearSanta = useGameStore(
+    (s) =>
+      Math.hypot(
+        s.playerPosition[0] - PALACE_SANTA_BASE[0],
+        s.playerPosition[2] - PALACE_SANTA_BASE[2],
+      ) < 16,
+  );
   const reindeerPets = useGameStore((s) => s.reindeerPets);
 
   const santaGroupRef = useRef<THREE.Group>(null);
@@ -375,11 +338,6 @@ export function GrandPalaceFinale() {
     }
   });
 
-  const distToPlayer = Math.hypot(
-    playerPosition[0] - PALACE_SANTA_BASE[0],
-    playerPosition[2] - PALACE_SANTA_BASE[2],
-  );
-
   const isFlyingIn = phase === 'cinema-reunion' && activeShot === 'arrival' && !arrivedLanded;
 
   const santaMode: SantaActionMode = (() => {
@@ -391,7 +349,7 @@ export function GrandPalaceFinale() {
       if (activeShot === 'embrace') return 'embrace';
     }
     if (phase === 'wish-reveal') return 'wave';
-    if (distToPlayer < 16) return 'wave';
+    if (nearSanta) return 'wave';
     return 'idle';
   })();
 

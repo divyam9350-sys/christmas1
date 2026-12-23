@@ -104,6 +104,7 @@ const TREE_SOURCES = [
   '/world/north-atlantic/GLB/Low/SM_Pine_L_Realistic_Low.glb',
   '/world/north-atlantic/GLB/Low/SM_Pine_M_Realistic_Low.glb',
   '/world/north-atlantic/GLB/Low/SM_Oak_M_Realistic_Low.glb',
+  '/world/downloaded/snow-laden-spruce.glb',
 ] as const;
 
 function InstancedForestInner() {
@@ -115,10 +116,10 @@ function InstancedForestInner() {
       return (seed - 1) / 2147483646;
     };
 
-    const totalTarget = 145;
+    const totalTarget = 190;
     let placed = 0;
 
-    for (let attempt = 0; attempt < 1600 && placed < totalTarget; attempt++) {
+    for (let attempt = 0; attempt < 2200 && placed < totalTarget; attempt++) {
       // Bias ~45% of trees into the Enchanted Pine Forest (-85, 15) and flanks, rest across snowy hills
       let x: number;
       let z: number;
@@ -134,8 +135,9 @@ function InstancedForestInner() {
 
       if (x < -134 || x > 134 || z < -184 || z > 138) continue;
       if (getPathFactor(x, z) > 0.14) continue;
-      if (Math.hypot(x - GATE_CENTER[0], z - GATE_CENTER[1]) < 16) continue;
-      if (Math.hypot(x - 0, z - 125) < 14) continue;
+      if (Math.hypot(x - GATE_CENTER[0], z - GATE_CENTER[1]) < 18) continue;
+      if (Math.hypot(x - 0, z - 125) < 16) continue;
+      if (x > -39 && x < 24 && z > 52 && z < 134) continue;
       if (Math.hypot(x - TOWN_CENTER[0], z - TOWN_CENTER[1]) < 26) continue;
       if (Math.hypot(x - LAKE_CENTER[0], z - LAKE_CENTER[1]) < 24) continue;
       if (Math.hypot(x - CABIN_CENTER[0], z - CABIN_CENTER[1]) < 19) continue;
@@ -146,12 +148,18 @@ function InstancedForestInner() {
       if (y < 0.05 || y > 18) continue;
 
       const roll = rand();
-      const variant = roll < 0.3 ? 0 : roll < 0.56 ? 1 : roll < 0.78 ? 2 : roll < 0.92 ? 3 : 4;
+      const variant =
+        roll < 0.24 ? 0 : roll < 0.44 ? 1 : roll < 0.62 ? 2 : roll < 0.74 ? 3 : roll < 0.82 ? 4 : 5;
       grouped[variant].push({
         x,
         y: y - 0.08,
         z,
-        scale: variant === 4 ? 0.65 + rand() * 0.35 : 0.8 + rand() * 0.65,
+        scale:
+          variant === 4
+            ? 0.65 + rand() * 0.35
+            : variant === 5
+              ? 2.2 + rand() * 1.4
+              : 0.8 + rand() * 0.65,
         rotY: rand() * Math.PI * 2,
       });
       placed++;
@@ -163,7 +171,7 @@ function InstancedForestInner() {
   return (
     <group name="InstancedWinterForest">
       {TREE_SOURCES.map((src, idx) => (
-        <InstancedTreeBatch key={src} src={src} instances={buckets[idx]} castShadow={idx < 3} />
+        <InstancedTreeBatch key={src} src={src} instances={buckets[idx]} castShadow={false} />
       ))}
     </group>
   );

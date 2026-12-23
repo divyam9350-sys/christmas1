@@ -3,7 +3,6 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { getSnowTextures, getWoodTexture } from '../graphics/proceduralTextures';
 import {
-  GATE_CENTER,
   ICE_LEVEL,
   PALACE_CENTER,
   TOWN_CENTER,
@@ -15,44 +14,21 @@ import { WorldModel } from './WorldModel';
 import { MemoryGalleryCastle } from './MemoryGalleryCastle';
 import { StarlightIceCarnival } from './StarlightIceCarnival';
 import { HolidayCutouts } from './HolidayCutouts';
-
-function GateLanternArch({ position }: { position: [number, number, number] }) {
-  return (
-    <group position={position}>
-      {[-4.2, 4.2].map((xOff, i) => (
-        <group key={i} position={[xOff, 0, 0]}>
-          <mesh position={[0, 2.2, 0]} castShadow>
-            <cylinderGeometry args={[0.14, 0.2, 4.4, 8]} />
-            <meshStandardMaterial color="#3c2618" roughness={0.88} />
-          </mesh>
-          <mesh position={[0, 4.55, 0]}>
-            <sphereGeometry args={[0.28, 12, 12]} />
-            <meshStandardMaterial color="#ffe7a3" emissive="#ffc254" emissiveIntensity={2.8} />
-          </mesh>
-        </group>
-      ))}
-      <mesh position={[0, 4.25, 0]} castShadow>
-        <boxGeometry args={[9.0, 0.34, 0.34]} />
-        <meshStandardMaterial color="#452b1b" roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 4.7, 0]}>
-        <octahedronGeometry args={[0.42, 0]} />
-        <meshStandardMaterial color="#ffe89c" emissive="#ffca52" emissiveIntensity={2.6} />
-      </mesh>
-    </group>
-  );
-}
+import { WinterKingdomEntrance } from './WinterKingdomEntrance';
+import { WinterLandscapeExpansion } from './WinterLandscapeExpansion';
 
 function TrailLamp({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
-      <mesh position={[0, 1.75, 0]} castShadow>
-        <cylinderGeometry args={[0.06, 0.11, 3.5, 8]} />
-        <meshStandardMaterial color="#232934" metalness={0.75} roughness={0.32} />
-      </mesh>
-      <mesh position={[0, 3.65, 0]}>
-        <sphereGeometry args={[0.22, 10, 10]} />
-        <meshStandardMaterial color="#ffe8a3" emissive="#ffc45c" emissiveIntensity={3.0} />
+      <WorldModel
+        src="/world/downloaded/garland-lamp-post.glb"
+        targetHeight={4.0}
+        castShadow={false}
+        receiveShadow
+      />
+      <mesh position={[0, 3.48, 0]}>
+        <sphereGeometry args={[0.19, 10, 10]} />
+        <meshStandardMaterial color="#fff1c4" emissive="#ffc45c" emissiveIntensity={3.0} />
       </mesh>
     </group>
   );
@@ -106,7 +82,12 @@ export function WinterKingdomWorld() {
       tmp.lerp(rockCol, Math.min(0.92, slopeRock + altRock));
 
       if (path > 0.02 && y > ICE_LEVEL) {
-        tmp.lerp(pathCol, path * 0.72);
+        if (z > 55) {
+          // Clean frosty twilight-blue snow promenade matching the intro video final frame
+          tmp.lerp(new THREE.Color('#c8d6ec'), path * 0.65);
+        } else {
+          tmp.lerp(pathCol, path * 0.72);
+        }
       }
 
       colors[i * 3] = tmp.r;
@@ -120,10 +101,6 @@ export function WinterKingdomWorld() {
 
   const trailLamps = useMemo<Array<[number, number, number]>>(() => {
     const coords: Array<[number, number]> = [
-      [-4.2, 108],
-      [4.2, 108],
-      [-4.5, 74],
-      [4.5, 74],
       [-5.5, 36],
       [5.5, 36],
       [-9, 8],
@@ -140,7 +117,6 @@ export function WinterKingdomWorld() {
     return coords.map(([x, z]) => [x, getTerrainHeight(x, z), z]);
   }, []);
 
-  const gateY = getTerrainHeight(GATE_CENTER[0], GATE_CENTER[1]);
   const townTreeY = getTerrainHeight(TOWN_CENTER[0], TOWN_CENTER[1]);
   const palaceBaseY = getTerrainHeight(PALACE_CENTER[0], PALACE_CENTER[1] - 4);
   const palaceTreeY = getTerrainHeight(-12, -150);
@@ -167,59 +143,64 @@ export function WinterKingdomWorld() {
         <TrailLamp key={i} position={pos} />
       ))}
 
-      {/* 1. SNOWFALL MOUNTAIN GATE [0, 90..125] */}
-      <group name="SnowfallMountainGate">
-        <GateLanternArch position={[0, gateY, 90]} />
-        <pointLight position={[0, gateY + 4.2, 90]} color="#ffcb74" intensity={3.2} distance={24} decay={1.6} />
-        <WorldModel
-          src="/world/north-atlantic/GLB/Low/SM_SnowBank_Realistic_Low.glb"
-          position={[-7.5, getTerrainHeight(-7.5, 112), 112]}
-          rotation={[0, 0.4, 0]}
-          scale={1.35}
-          castShadow={false}
-        />
-        <WorldModel
-          src="/world/north-atlantic/GLB/Low/SM_SnowBank_Realistic_Low.glb"
-          position={[7.5, getTerrainHeight(7.5, 112), 112]}
-          rotation={[0, -0.4, 0]}
-          scale={1.35}
-          castShadow={false}
-        />
-        <WorldModel
-          src="/world/north-atlantic/GLB/Low/SM_SnowDrift_Realistic_Low.glb"
-          position={[-6.5, getTerrainHeight(-6.5, 96), 96]}
-          scale={1.25}
-          castShadow={false}
-        />
-      </group>
+      {/* 1. SNOWFALL MOUNTAIN GATE [0, 62..125] — Matched to Uploaded Intro Video Final Frame */}
+      <WinterKingdomEntrance />
+
+      {/* 1B. FULL-SCALE DOWNLOADED MOUNTAIN TERRAINS, CASTLES, WATERFALLS, CLIFFS & EXTRA SHOPS */}
+      <WinterLandscapeExpansion />
 
       {/* 2. CHRISTMAS TOWN [0, 0] */}
       <group name="ChristmasTown">
         <ChristmasTree position={[0, townTreeY, 0]} scale={1.15} lightIntensity={6} />
 
         <WorldModel
-          src="/world/buildings/ice-cream-shop.glb"
+          src="/world/downloaded/christmas-lights-shop.glb"
           position={[15, getTerrainHeight(15, 2), 2]}
           rotation={[0, -Math.PI / 2, 0]}
-          targetFootprint={7.2}
+          targetFootprint={7.6}
         />
         <WorldModel
-          src="/world/buildings/historic-timber-log-cabin.glb"
+          src="/world/downloaded/santas-workshop.glb"
           position={[-16, getTerrainHeight(-16, -6), -6]}
-          rotation={[0, 0.65, 0]}
-          targetFootprint={6.6}
+          rotation={[0, 0.72, 0]}
+          targetFootprint={7.6}
         />
         <WorldModel
-          src="/world/buildings/wooden-log-cabin.glb"
+          src="/world/downloaded/alpine-chalet.glb"
           position={[16, getTerrainHeight(16, -12), -12]}
           rotation={[0, -0.65, 0]}
-          targetFootprint={6.6}
+          targetFootprint={7.4}
         />
         <WorldModel
-          src="/world/buildings/wooden-log-cabin.glb"
+          src="/world/downloaded/alpine-chalet.glb"
           position={[-15, getTerrainHeight(-15, 11), 11]}
-          rotation={[0, 2.2, 0]}
-          targetFootprint={6.6}
+          rotation={[0, 2.25, 0]}
+          targetFootprint={7.2}
+        />
+        {/* Extra festive village market stalls along the outer town square */}
+        <WorldModel
+          src="/world/downloaded/hot-cocoa-stand.glb"
+          position={[9.8, getTerrainHeight(9.8, 10.6), 10.6]}
+          rotation={[0, -2.3, 0]}
+          targetHeight={4.9}
+        />
+        <WorldModel
+          src="/world/downloaded/ornament-shop.glb"
+          position={[-10.2, getTerrainHeight(-10.2, -14.2), -14.2]}
+          rotation={[0, 0.6, 0]}
+          targetHeight={5.6}
+        />
+        <WorldModel
+          src="/world/downloaded/candy-shop.glb"
+          position={[8.2, getTerrainHeight(8.2, -15.5), -15.5]}
+          rotation={[0, -0.45, 0]}
+          targetHeight={5.5}
+        />
+        <WorldModel
+          src="/world/downloaded/christmas-market-stall.glb"
+          position={[-19.5, getTerrainHeight(-19.5, 1.8), 1.8]}
+          rotation={[0, Math.PI / 2, 0]}
+          targetHeight={4.6}
         />
 
         <WorldModel
@@ -290,6 +271,12 @@ export function WinterKingdomWorld() {
           targetFootprint={28}
         />
         <ChristmasTree position={[-12, palaceTreeY, -150]} scale={0.88} lightIntensity={4.5} />
+        <WorldModel
+          src="/world/downloaded/reindeer-stable.glb"
+          position={[14.5, getTerrainHeight(14.5, -153.5), -153.5]}
+          rotation={[0, -0.65, 0]}
+          targetFootprint={8.2}
+        />
 
         <WorldModel
           src="/world/props/christmas-tree-star-topper.glb"

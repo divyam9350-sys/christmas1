@@ -10,6 +10,8 @@ import { PhotoGalleryModal } from './ui/PhotoGalleryModal';
 import { GameModals } from './ui/GameModals';
 
 export function App() {
+  const phase = useGameStore((s) => s.phase);
+  const sceneBootReady = useGameStore((s) => s.sceneBootReady);
   const setMemories = useGameStore((s) => s.setMemories);
   const setStoryConfig = useGameStore((s) => s.setStoryConfig);
   const setDbLoading = useGameStore((s) => s.setDbLoading);
@@ -33,9 +35,11 @@ export function App() {
     };
   }, [setMemories, setStoryConfig, setDbLoading]);
 
+  const shouldMountScene = sceneBootReady || phase !== 'title';
+
   return (
     <main className="game-shell">
-      <ChristmasScene />
+      {shouldMountScene && <ChristmasScene />}
       <IntroCinematic />
       <GameHUD />
       <MobileControls />

@@ -61,12 +61,12 @@ export function PlayerAndCamera() {
   const [animState, setAnimState] = useState({ speedRatio: 0, isGrounded: true, turnLean: 0 });
   const animReportTimer = useRef(0);
 
-  // Third-person orbit camera state (wider, flatter, cinematic framing)
+  // Third-person orbit camera state (heroic framing matching the intro video final frame)
   const camYawRef = useRef(0);
-  const camPitchRef = useRef(0.23);
+  const camPitchRef = useRef(0.14);
   const camDistRef = useRef(7.2);
-  const camPosSmooth = useRef(new THREE.Vector3(0, 6, 134));
-  const camLookSmooth = useRef(new THREE.Vector3(0, 2, 118));
+  const camPosSmooth = useRef(new THREE.Vector3(0, getWalkableHeight(SPAWN_POINT[0], SPAWN_POINT[2]) + 1.95, SPAWN_POINT[2] + 7.1));
+  const camLookSmooth = useRef(new THREE.Vector3(0, getWalkableHeight(SPAWN_POINT[0], SPAWN_POINT[2]) + 2.05, 96));
 
   const assetsReady = useGameStore((s) => s.assetsReady);
   const punchSignal = useGameStore((s) => s.punchSignal);
@@ -308,16 +308,21 @@ export function PlayerAndCamera() {
     const t = state.clock.elapsedTime;
     const store = useGameStore.getState();
 
-    // 1. TITLE SCREEN FLYOVER OVER WINTER KINGDOM
+    // 1. TITLE / HANDOFF HERO SHOT — Matches the uploaded intro video's exact final frame
     if (phase === 'title') {
       titleTimeRef.current += delta;
       const it = titleTimeRef.current;
-      const angle = it * 0.12;
-      const camX = Math.sin(angle) * 58;
-      const camZ = -35 + Math.cos(angle) * 65;
-      const camY = Math.max(getTerrainHeight(camX, camZ) + 10, 24);
-      camera.position.set(camX, camY, camZ);
-      camera.lookAt(0, 6, -45);
+      const sy = getWalkableHeight(SPAWN_POINT[0], SPAWN_POINT[2]);
+      if (playerGroupRef.current) {
+        playerGroupRef.current.position.set(SPAWN_POINT[0], sy, SPAWN_POINT[2]);
+        playerGroupRef.current.rotation.y = Math.PI;
+      }
+      const driftX = Math.sin(it * 0.22) * 0.28;
+      const driftY = Math.cos(it * 0.18) * 0.08;
+      camera.position.set(driftX, sy + 1.95 + driftY, SPAWN_POINT[2] + 7.1);
+      camera.lookAt(0, sy + 2.05, 96);
+      camPosSmooth.current.copy(camera.position);
+      camLookSmooth.current.set(0, sy + 2.05, 96);
       return;
     }
 
@@ -595,8 +600,8 @@ export function PlayerAndCamera() {
       });
     }
 
-    // Third-person camera follow (tightened cleanly inside Memory Gallery Castle)
-    const effectiveDist = inCastle ? Math.min(camDistRef.current, 4.0) : camDistRef.current;
+    // Third-person camera follow (keep the player's chosen zoom distance inside the Memory Castle)
+    const effectiveDist = camDistRef.current;
     const horiz = Math.cos(camPitchRef.current) * effectiveDist;
     const vert = Math.sin(camPitchRef.current) * effectiveDist + 1.45;
     let desiredCamX = posRef.current.x + Math.sin(camYawRef.current) * horiz;
@@ -609,8 +614,14 @@ export function PlayerAndCamera() {
     if (inCastle) {
       const floorY = getTerrainHeight(MEMORY_CASTLE_CENTER[0], MEMORY_CASTLE_CENTER[1]);
       desiredCamX = THREE.MathUtils.clamp(desiredCamX, -93.8, -76.2);
-      desiredCamZ = THREE.MathUtils.clamp(desiredCamZ, -99.0, -81.2);
-      desiredCamY = Math.min(desiredCamY, floorY + 5.8);
+      desiredCamZ = Math.max(desiredCamZ, -99.0);
+      // Allow the camera to stay back through the open South Gothic archway (-87.4..-82.6)
+      // instead of abruptly zooming forward onto the player when entering the castle.
+      const inDoorSightline = desiredCamX > -87.2 && desiredCamX < -82.8;
+      if (!inDoorSightline && posRef.current.z < -85.0) {
+        desiredCamZ = Math.min(desiredCamZ, -81.2);
+      }
+      desiredCamY = Math.min(desiredCamY, floorY + 7.2);
     } else {
       for (const col of STATIC_CIRCLE_COLLIDERS) {
         const dx = desiredCamX - col.x;

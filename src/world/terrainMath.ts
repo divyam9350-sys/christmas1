@@ -95,7 +95,7 @@ export const CABIN_CENTER: [number, number] = [-85, -90];
 export const MEMORY_CASTLE_CENTER: [number, number] = [-85, -90];
 export const PALACE_CENTER: [number, number] = [0, -165];
 
-export const SPAWN_POINT: [number, number, number] = [0, 0.2, 125];
+export const SPAWN_POINT: [number, number, number] = [0, 0.2, 121.5];
 export const ICE_LEVEL = -0.18;
 
 // Main Winter Kingdom Story Route
@@ -151,17 +151,17 @@ export function getPathFactor(x: number, z: number): number {
 }
 
 export function getTerrainHeight(x: number, z: number): number {
-  const drift = (fbm2D(x * 0.032 + 10, z * 0.032 + 10, 3) - 0.5) * 1.4;
+  const drift = (fbm2D(x * 0.032 + 10, z * 0.032 + 10, 3) - 0.5) * 2.1;
 
-  const edgeX = Math.max(0, (Math.abs(x) - 135) / 55);
-  const edgeZ = z > 0 ? Math.max(0, (z - 140) / 50) : Math.max(0, (-z - 185) / 45);
+  const edgeX = Math.max(0, (Math.abs(x) - 120) / 52);
+  const edgeZ = z > 0 ? Math.max(0, (z - 134) / 46) : Math.max(0, (-z - 178) / 42);
   const rimFactor = Math.min(1, Math.hypot(edgeX, edgeZ));
   const ridgeNoise = fbm2D(x * 0.045 + 3.1, z * 0.045 + 7.4, 3);
-  let h = drift + rimFactor * rimFactor * (18 + ridgeNoise * 24);
+  let h = drift + rimFactor * rimFactor * (28 + ridgeNoise * 34);
 
-  // Flatten Snowfall Mountain Gate entry avenue
-  const gateFlat = gaussian(x, z, 0, 100, 18, 34);
-  h = h * (1 - gateFlat * 0.9);
+  // Flatten Snowfall Mountain Gate entry avenue (wide grand promenade matching intro final frame)
+  const gateFlat = gaussian(x, z, 0, 102, 22, 38);
+  h = h * (1 - gateFlat * 0.94);
 
   // Flatten Christmas Town square
   const townFlat = gaussian(x, z, TOWN_CENTER[0], TOWN_CENTER[1], 28, 28);
@@ -232,6 +232,13 @@ export const STATIC_BOX_COLLIDERS: BoxCollider[] = [
   { id: 'town-cabin-nw', minX: -19.5, maxX: -12.5, minZ: -9.5, maxZ: -2.5 },
   { id: 'town-cabin-ne', minX: 12.5, maxX: 19.5, minZ: -15.5, maxZ: -8.5 },
   { id: 'town-cabin-sw', minX: -18.5, maxX: -11.5, minZ: 7.5, maxZ: 14.5 },
+  { id: 'town-cocoa-stand', minX: 8.4, maxX: 11.2, minZ: 9.2, maxZ: 12.0 },
+  { id: 'town-ornament-shop', minX: -11.6, maxX: -8.8, minZ: -15.6, maxZ: -12.8 },
+  { id: 'town-candy-shop', minX: 6.6, maxX: 9.8, minZ: -17.1, maxZ: -13.9 },
+  { id: 'town-west-stall', minX: -21.0, maxX: -18.0, minZ: 0.3, maxZ: 3.3 },
+  { id: 'town-gingerbread', minX: -17.4, maxX: -11.6, minZ: 19.1, maxZ: 24.9 },
+  { id: 'town-elf-workyard', minX: 19.4, maxX: 27.6, minZ: -6.6, maxZ: 1.6 },
+  { id: 'town-tree-lot', minX: -25.3, maxX: -19.7, minZ: -18.8, maxZ: -13.2 },
 
   // Enterable Memory Gallery Castle Walls (-85, -90) with 4.8m open South Archway
   { id: 'mem-castle-back', minX: -95.8, maxX: -74.2, minZ: -101.4, maxZ: -99.8 },
@@ -242,6 +249,7 @@ export const STATIC_BOX_COLLIDERS: BoxCollider[] = [
 
   // Grand Christmas Palace building body (leaving forecourt at z = -152..-140 wide open)
   { id: 'grand-palace-body', minX: -15, maxX: 15, minZ: -179, maxZ: -159 },
+  { id: 'palace-reindeer-stable', minX: 10.6, maxX: 18.4, minZ: -157.4, maxZ: -149.6 },
 ];
 
 export function resolveWorldCollisions(

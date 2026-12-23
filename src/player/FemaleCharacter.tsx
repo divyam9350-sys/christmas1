@@ -11,6 +11,7 @@ import {
   captureRigRestPose,
   type HumanoidClipName,
 } from './rigAnimations';
+import { GIRLFRIEND_MIXAMO_CLIPS, loadRetargetedMixamoClip } from './mixamoRetarget';
 
 export type PlayerEmoteMode = 'none' | 'dance' | 'kiss' | 'twirl' | 'wave' | 'recoil' | 'throw';
 
@@ -110,7 +111,7 @@ function RiggedFemaleCharacter({
   const actionsRef = useRef<Partial<Record<HumanoidClipName, THREE.AnimationAction>>>({});
   const currentClipRef = useRef<HumanoidClipName | null>(null);
 
-  const { cloned, clips, groundOffset } = useMemo(() => {
+  const { cloned, clips, rest, groundOffset } = useMemo(() => {
     const c = cloneSkeleton(gltf.scene);
     c.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
@@ -125,10 +126,10 @@ function RiggedFemaleCharacter({
     const box = new THREE.Box3().setFromObject(c);
     const gOffset = Number.isFinite(box.min.y) ? -box.min.y : 0;
 
-    const rest = captureRigRestPose(c);
-    const builtClips = buildMissingHumanoidClips(gltf.animations, rest, 'girlfriend');
+    const restPose = captureRigRestPose(c);
+    const builtClips = buildMissingHumanoidClips(gltf.animations, restPose, 'girlfriend');
 
-    return { cloned: c, clips: builtClips, groundOffset: gOffset };
+    return { cloned: c, clips: builtClips, rest: restPose, groundOffset: gOffset };
   }, [gltf.scene, gltf.animations]);
 
   useEffect(() => {
@@ -144,13 +145,39 @@ function RiggedFemaleCharacter({
     actionsRef.current = actions;
     currentClipRef.current = null;
 
+    // Hot-swap downloaded real Mixamo mocap clips for kiss & dance once parsed
+    let cancelled = false;
+    GIRLFRIEND_MIXAMO_CLIPS.forEach((spec) => {
+      loadRetargetedMixamoClip(spec, cloned, rest, 'girlfriend').then((mocapClip) => {
+        if (cancelled || !mocapClip || mixerRef.current !== mixer) return;
+        const oldAction = actionsRef.current[spec.clipName];
+        const wasActive = currentClipRef.current === spec.clipName;
+        const newAction = mixer.clipAction(mocapClip);
+        actionsRef.current[spec.clipName] = newAction;
+        if (wasActive) {
+          newAction.reset();
+          newAction.setEffectiveWeight(1);
+          const isOneShot = spec.clipName === 'romantic-kiss';
+          newAction.setLoop(isOneShot ? THREE.LoopOnce : THREE.LoopRepeat, isOneShot ? 1 : Infinity);
+          newAction.clampWhenFinished = isOneShot;
+          newAction.play();
+          if (oldAction && oldAction !== newAction) {
+            oldAction.crossFadeTo(newAction, 0.25, false);
+          }
+        } else if (oldAction) {
+          oldAction.stop();
+        }
+      });
+    });
+
     return () => {
+      cancelled = true;
       mixer.stopAllAction();
       mixerRef.current = null;
       actionsRef.current = {};
       currentClipRef.current = null;
     };
-  }, [cloned, clips]);
+  }, [cloned, clips, rest]);
 
   // Select active animation state (native walk/run + generated expressives & romantic clips)
   const targetClip: HumanoidClipName = (() => {

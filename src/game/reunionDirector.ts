@@ -126,25 +126,24 @@ export function evaluateReunionDirector(
       camLook = { x: 0, y: baseY + 1.32, z: baseZ + 0.6 };
     }
   } else if (windowDef.id === 'dance') {
-    // Full 13.2s romantic ballroom waltz with traveling ellipse + mid-dance underarm twirl!
+    // Dreamy 13.2s closed-hold romantic ballroom waltz with gentle elliptical glide + underarm twirl
     const waltzTime = shotTime;
-    const orbitAngle = waltzTime * 0.78;
-    // Gentle elliptical ballroom glide around forecourt center
-    const centerX = Math.sin(waltzTime * 0.45) * 0.95;
-    const centerZ = baseZ + Math.cos(waltzTime * 0.45) * 0.42;
+    const orbitAngle = waltzTime * 0.52;
+    const centerX = Math.sin(waltzTime * 0.34) * 0.65;
+    const centerZ = baseZ + Math.cos(waltzTime * 0.34) * 0.3;
 
-    // Underarm twirl window between 5.8s and 8.6s of the dance
-    const twirlStart = 5.8;
-    const twirlEnd = 8.6;
+    // Underarm twirl window between 6.0s and 8.8s of the dance
+    const twirlStart = 6.0;
+    const twirlEnd = 8.8;
     let twirlOffset = 0;
-    let pairDist = 0.42 + Math.sin(waltzTime * 1.31) * 0.04; // Breathing close hold
+    // Closed-hold FK distance = 0.56m so hands clasp cleanly, her hand rests on his shoulder & his arm frames her waist
+    let pairDist = 0.56 + Math.sin(waltzTime * 1.21) * 0.02;
 
     if (waltzTime >= twirlStart && waltzTime <= twirlEnd) {
       isTwirling = true;
       const tp = clamp01((waltzTime - twirlStart) / (twirlEnd - twirlStart));
-      // Open distance smoothly as she spins out under his raised hand, then pull back in
       const openCurve = Math.sin(tp * Math.PI);
-      pairDist = 0.42 + openCurve * 0.48;
+      pairDist = 0.56 + openCurve * 0.58;
       twirlOffset = smoothstep(0.08, 0.92, tp) * Math.PI * 2;
     }
 
@@ -166,50 +165,50 @@ export function evaluateReunionDirector(
     };
     priiiiiYaw = orbitAngle + twirlOffset;
 
-    const camAngle = waltzTime * 0.34 + 0.5;
-    const camRad = 3.7 + Math.sin(waltzTime * 0.5) * 0.35;
+    const camAngle = waltzTime * 0.28 + 0.65;
+    const camRad = 2.95 + Math.sin(waltzTime * 0.42) * 0.22;
     camPos = {
       x: centerX + Math.sin(camAngle) * camRad,
-      y: baseY + 1.88 + Math.sin(waltzTime * 0.4) * 0.22,
+      y: baseY + 1.56 + Math.sin(waltzTime * 0.35) * 0.14,
       z: centerZ + Math.cos(camAngle) * camRad,
     };
     camLook = { x: centerX, y: baseY + 1.24, z: centerZ };
   } else if (windowDef.id === 'dip') {
     const enterEase = smoothstep(0.0, 0.35, shotProgress);
-    const pairDist = lerp(0.42, 0.30, enterEase);
+    const pairDist = lerp(0.56, 0.44, enterEase);
     santaPos = { x: 0, y: baseY, z: baseZ + pairDist * 0.5 };
     santaYaw = Math.PI;
     priiiiiPos = { x: 0, y: baseY, z: baseZ - pairDist * 0.5 };
     priiiiiYaw = 0;
 
     // Dramatic low-angle side sweep showcasing the dip arch & palace behind
-    const sweep = lerp(-0.55, 0.42, shotProgress);
+    const sweep = lerp(-0.52, 0.4, shotProgress);
     camPos = {
-      x: Math.cos(sweep) * 2.55,
-      y: baseY + lerp(1.45, 1.22, enterEase),
-      z: baseZ + Math.sin(sweep) * 2.0 + 0.55,
+      x: Math.cos(sweep) * 2.45,
+      y: baseY + lerp(1.42, 1.22, enterEase),
+      z: baseZ + Math.sin(sweep) * 1.9 + 0.45,
     };
-    camLook = { x: 0, y: baseY + 1.05, z: baseZ };
+    camLook = { x: 0, y: baseY + 1.08, z: baseZ };
   } else if (windowDef.id === 'kiss') {
-    // 0 -> 1.5s gentle step closer, 1.5 -> 4.6s tender kiss hold, 4.6 -> 6.2s soft pull back
+    // 0 -> 1.5s gentle lean closer, 1.5 -> 4.6s exact lip-to-lip kiss hold (0.516m!), 4.6 -> 6.2s soft pull back
     const closeIn = smoothstep(0.0, 0.24, shotProgress);
-    const pullBack = smoothstep(0.76, 1.0, shotProgress);
-    const spacing = lerp(0.44, 0.28, closeIn) + pullBack * 0.08;
+    const pullBack = smoothstep(0.75, 1.0, shotProgress);
+    const spacing = lerp(0.72, 0.516, closeIn) + pullBack * 0.18;
 
     santaPos = { x: 0, y: baseY, z: baseZ + spacing * 0.5 };
     santaYaw = Math.PI;
     priiiiiPos = { x: 0, y: baseY, z: baseZ - spacing * 0.5 };
     priiiiiYaw = 0;
 
-    // Side three-quarter close-up profile so BOTH faces & the kiss are clearly visible!
-    const profileAngle = lerp(-0.32, 0.32, shotProgress);
-    const closeDist = lerp(2.05, 1.62, closeIn) + pullBack * 0.45;
+    // Crisp side-profile close-up centered directly on the kissing lips (baseZ - 0.055, baseY + 1.38)
+    const profileAngle = lerp(-0.18, 0.18, shotProgress);
+    const closeDist = lerp(1.78, 1.36, closeIn) + pullBack * 0.34;
     camPos = {
       x: Math.cos(profileAngle) * closeDist,
-      y: baseY + lerp(1.52, 1.47, closeIn),
-      z: baseZ + Math.sin(profileAngle) * closeDist * 0.65,
+      y: baseY + lerp(1.44, 1.39, closeIn),
+      z: baseZ - 0.055 + Math.sin(profileAngle) * closeDist * 0.45,
     };
-    camLook = { x: 0, y: baseY + 1.43, z: baseZ };
+    camLook = { x: 0, y: baseY + 1.38, z: baseZ - 0.055 };
   } else {
     // Embrace: warm side-by-side stargazing watching fireworks above Grand Palace
     const settle = smoothstep(0.0, 0.28, shotProgress);

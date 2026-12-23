@@ -1,6 +1,47 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, ImageOff, X } from 'lucide-react';
+import type { MemoryRecord } from '../data/contentTypes';
 import { useGameStore } from '../state/useGameStore';
+import { useUprightImageUrl } from '../utils/photoOrientation';
+
+function GalleryPhotoThumb({
+  memory,
+  broken,
+  onError,
+}: {
+  memory: MemoryRecord;
+  broken: boolean;
+  onError: () => void;
+}) {
+  const src = useUprightImageUrl(memory.imageUrl, memory.rotationDeg ?? 0);
+  if (!memory.imageUrl || broken) {
+    return (
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: '11px',
+          padding: '6px',
+          color: '#ffe8b2',
+        }}
+      >
+        {memory.title}
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={memory.title}
+      referrerPolicy="no-referrer"
+      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 25%', display: 'block' }}
+      onError={onError}
+    />
+  );
+}
 
 export function PhotoGalleryModal() {
   const showGallery = useGameStore((s) => s.showGallery);
@@ -10,10 +51,10 @@ export function PhotoGalleryModal() {
   const openGallery = useGameStore((s) => s.openGallery);
 
   const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
+  const active = memories[activeGalleryIndex] ?? memories[0];
+  const activeSrc = useUprightImageUrl(active?.imageUrl, active?.rotationDeg ?? 0);
 
   if (!showGallery) return null;
-
-  const active = memories[activeGalleryIndex] ?? memories[0];
 
   return (
     <div className="modal-backdrop" onClick={closeGallery}>
@@ -90,10 +131,10 @@ export function PhotoGalleryModal() {
                 >
                   {active.imageUrl && !brokenIds[active.id] ? (
                     <img
-                      src={active.imageUrl}
+                      src={activeSrc}
                       alt={active.title}
                       referrerPolicy="no-referrer"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                       onError={() => setBrokenIds((prev) => ({ ...prev, [active.id]: true }))}
                     />
                   ) : (
@@ -179,30 +220,11 @@ export function PhotoGalleryModal() {
                     position: 'relative',
                   }}
                 >
-                  {m.imageUrl && !brokenIds[m.id] ? (
-                    <img
-                      src={m.imageUrl}
-                      alt={m.title}
-                      referrerPolicy="no-referrer"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                      onError={() => setBrokenIds((prev) => ({ ...prev, [m.id]: true }))}
-                    />
-                  ) : (
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '11px',
-                        padding: '6px',
-                        color: '#ffe8b2',
-                      }}
-                    >
-                      {m.title}
-                    </div>
-                  )}
+                  <GalleryPhotoThumb
+                    memory={m}
+                    broken={Boolean(brokenIds[m.id])}
+                    onError={() => setBrokenIds((prev) => ({ ...prev, [m.id]: true }))}
+                  />
                 </button>
               ))}
             </div>

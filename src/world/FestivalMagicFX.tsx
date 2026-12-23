@@ -19,8 +19,8 @@ export const FIREWORK_CRATES: FireworkCrateSpec[] = [
     id: 'crate-gate',
     label: 'Launch Festival Fireworks',
     sublabel: 'Snowfall Gate Ridge',
-    x: 5.8,
-    z: 108,
+    x: 6.9,
+    z: 111.5,
   },
   {
     id: 'crate-town',
@@ -122,7 +122,6 @@ function FireworkCrateProp({ spec }: { spec: FireworkCrateSpec }) {
 export function FestivalMagicFX() {
   const fireworkBurst = useGameStore((s) => s.fireworkBurst);
   const collectedCount = useGameStore((s) => s.collectedBells.length);
-  const playerPosition = useGameStore((s) => s.playerPosition);
   const phase = useGameStore((s) => s.phase);
 
   const hasAuroraBlessing = collectedCount >= GOLDEN_BELLS.length;
@@ -132,7 +131,9 @@ export function FestivalMagicFX() {
   const slotRefs = useRef<Array<THREE.Group | null>>([]);
   const auraRef = useRef<THREE.Group>(null);
   const trailRef = useRef<THREE.Group>(null);
-  const lastPlayerPosRef = useRef(new THREE.Vector3(playerPosition[0], playerPosition[1], playerPosition[2]));
+  const lastPlayerPosRef = useRef(
+    new THREE.Vector3(...useGameStore.getState().playerPosition),
+  );
   const trailAgesRef = useRef<number[]>(Array.from({ length: 12 }, (_, i) => i * 0.08));
   const trailPosRef = useRef<THREE.Vector3[]>(Array.from({ length: 12 }, () => new THREE.Vector3(0, -100, 0)));
   const trailSpawnIdxRef = useRef(0);

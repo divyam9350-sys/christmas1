@@ -10,6 +10,7 @@ export interface MemoryRecord {
   imageUrl: string;
   category: MemoryCategory;
   sortOrder: number;
+  rotationDeg?: number;
 }
 
 export interface StoryConfigRecord {
@@ -85,6 +86,7 @@ function sanitizeMemories(raw?: unknown): MemoryRecord[] {
       imageUrl: m.imageUrl ?? '',
       category: (m.category as MemoryCategory) || 'our-story',
       sortOrder: typeof m.sortOrder === 'number' ? m.sortOrder : idx + 1,
+      ...(typeof m.rotationDeg === 'number' ? { rotationDeg: m.rotationDeg } : {}),
     };
   });
 }

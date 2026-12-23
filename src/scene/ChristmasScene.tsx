@@ -195,29 +195,34 @@ function PostEffects({ isSoftwareGl }: { isSoftwareGl: boolean }) {
   if (!graphics.bloom || isSoftwareGl) return null;
 
   return (
-    <EffectComposer multisampling={0}>
-      <Bloom mipmapBlur luminanceThreshold={0.82} intensity={0.78} />
-      <Vignette eskil={false} offset={0.22} darkness={0.42} />
+    <EffectComposer multisampling={0} resolutionScale={0.5}>
+      <Bloom mipmapBlur luminanceThreshold={0.85} intensity={0.72} levels={3} />
+      <Vignette eskil={false} offset={0.22} darkness={0.4} />
     </EffectComposer>
   );
 }
 
 export function ChristmasScene() {
   const graphics = useGameStore((s) => s.graphics);
+  const introVideoActive = useGameStore((s) => s.introVideoActive);
+  const phase = useGameStore((s) => s.phase);
   const isSoftwareGl = useMemo(() => detectSoftwareWebGL(), []);
+  const pauseCanvasLoop = isSoftwareGl || (phase === 'title' && introVideoActive);
   const dpr: [number, number] = isSoftwareGl
     ? [0.65, 0.75]
-    : graphics.quality === 'high'
-      ? [1, 1.5]
-      : [0.85, 1.15];
+    : graphics.quality === 'performance'
+      ? [0.75, 0.95]
+      : graphics.quality === 'high'
+        ? [1, 1.4]
+        : [0.85, 1.05];
 
   return (
     <div className="canvas-layer">
       <Canvas
-        frameloop={isSoftwareGl ? 'demand' : 'always'}
+        frameloop={pauseCanvasLoop ? 'demand' : 'always'}
         shadows={graphics.shadows && !isSoftwareGl}
         dpr={dpr}
-        camera={{ fov: 55, near: 0.25, far: 420, position: [0, 18, 134] }}
+        camera={{ fov: 55, near: 0.25, far: 780, position: [0, 18, 134] }}
         gl={{
           antialias: !isSoftwareGl && graphics.quality === 'high',
           toneMapping: THREE.ACESFilmicToneMapping,

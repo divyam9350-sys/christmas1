@@ -19,12 +19,12 @@ export interface CutoutSpec {
 export const HOLIDAY_CUTOUTS: CutoutSpec[] = [
   {
     id: 'cutout-gate',
-    title: 'Sleigh & Reindeer Photo Cutout',
+    title: 'Winter Kingdom Welcome Sign',
     subtitle: 'Snowfall Mountain Gate',
-    position: [-5.8, 114],
-    rotationY: 0.3,
-    poseOffset: [-0.35, -0.7],
-    poseHeading: 0.3,
+    position: [-7.2, 111.0],
+    rotationY: 0.22,
+    poseOffset: [-0.25, -0.7],
+    poseHeading: 0.22,
     theme: 'sleigh',
   },
   {
@@ -173,8 +173,14 @@ function createBannerTexture(spec: CutoutSpec): THREE.CanvasTexture {
 
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#ffd97d';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText('STAND INSIDE ARCH & PRESS [E] TO POSE!', 512, 224);
+    ctx.font = 'bold 28px Georgia, serif';
+    ctx.fillText(
+      spec.theme === 'sleigh'
+        ? 'WELCOME TO THE NORTH POLE  ·  [E] POSE'
+        : 'STAND INSIDE ARCH & PRESS [E] TO POSE!',
+      512,
+      224,
+    );
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -190,8 +196,8 @@ function createWingTexture(spec: CutoutSpec, side: 'left' | 'right'): THREE.Canv
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, 0, 640);
     if (spec.theme === 'sleigh') {
-      grad.addColorStop(0, '#203a70');
-      grad.addColorStop(1, '#68162c');
+      grad.addColorStop(0, '#122657');
+      grad.addColorStop(1, '#1e3a78');
     } else if (spec.theme === 'heart') {
       grad.addColorStop(0, '#781534');
       grad.addColorStop(1, '#3b153c');

@@ -22,6 +22,12 @@
       ]
     },
     {
+      "source": "/animations/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
       "source": "/basis/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
@@ -34,9 +40,35 @@
       ]
     },
     {
+      "source": "/intro/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
+        { "key": "Accept-Ranges", "value": "bytes" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.mp4",
+      "headers": [
+        { "key": "Content-Type", "value": "video/mp4" },
+        { "key": "Accept-Ranges", "value": "bytes" }
+      ]
+    },
+    {
       "source": "/(.*)\\.glb",
       "headers": [
         { "key": "Content-Type", "value": "model/gltf-binary" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.fbx",
+      "headers": [
+        { "key": "Content-Type", "value": "application/octet-stream" }
       ]
     },
     {
@@ -48,6 +80,6 @@
   ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/|intro/|assets/|models/|world/|animations/|basis/|draco/|starting%20video/|.*\\.[a-zA-Z0-9]+$).*)", "destination": "/index.html" }
   ]
 }

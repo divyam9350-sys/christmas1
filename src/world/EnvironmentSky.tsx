@@ -11,11 +11,10 @@ export function EnvironmentSky() {
   const auroraMat1 = useMemo(() => createAuroraMaterial(), []);
   const auroraMat2 = useMemo(() => createAuroraMaterial(), []);
   const starRef = useRef<THREE.Group>(null);
-  const snowRef = useRef<THREE.Points>(null);
   const shootingStarRefs = useRef<Array<THREE.Group | null>>([]);
 
   const snowCount = useMemo(() => {
-    const base = graphics.quality === 'high' ? 1400 : 850;
+    const base = graphics.quality === 'high' ? 1400 : graphics.quality === 'performance' ? 500 : 850;
     return Math.max(200, Math.round(base * graphics.snowIntensity));
   }, [graphics.quality, graphics.snowIntensity]);
 
@@ -33,14 +32,68 @@ export function EnvironmentSky() {
     return { positions, speeds, phases };
   }, [snowCount]);
 
-  useFrame((state, delta) => {
+  // 100% GPU-driven snowfall shader: zero JS loops and zero buffer uploads per frame
+  const snowMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uPlayerPos: { value: new THREE.Vector3(0, 0, 121.5) },
+          uColor: { value: new THREE.Color('#f2f8ff') },
+          uOpacity: { value: 0.82 },
+          uPointSize: { value: 18.0 },
+        },
+        vertexShader: `
+          attribute float aSpeed;
+          attribute float aPhase;
+          uniform float uTime;
+          uniform vec3 uPlayerPos;
+          uniform float uPointSize;
+          varying float vFade;
+          void main() {
+            float span = 140.0;
+            float halfSpan = 70.0;
+            float height = 44.0;
+            vec3 p = position;
+            p.x += uTime * 1.05 + sin(uTime * 0.9 + aPhase) * 1.4;
+            p.y -= uTime * aSpeed;
+            p.z += cos(uTime * 0.75 + aPhase) * 1.2;
+            p.x = mod(p.x - uPlayerPos.x + halfSpan, span) - halfSpan + uPlayerPos.x;
+            p.y = mod(p.y - (uPlayerPos.y - 4.0), height) + (uPlayerPos.y - 4.0);
+            p.z = mod(p.z - uPlayerPos.z + halfSpan, span) - halfSpan + uPlayerPos.z;
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            float dist = max(1.0, -mv.z);
+            gl_PointSize = clamp(uPointSize * (18.0 / dist), 1.5, 6.5);
+            vFade = smoothstep(78.0, 22.0, dist);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          varying float vFade;
+          void main() {
+            vec2 c = gl_PointCoord - vec2(0.5);
+            float r2 = dot(c, c);
+            if (r2 > 0.25) discard;
+            float soft = smoothstep(0.25, 0.04, r2);
+            gl_FragColor = vec4(uColor, soft * uOpacity * vFade);
+          }
+        `,
+      }),
+    [],
+  );
+
+  useFrame((state) => {
     const t = state.clock.elapsedTime;
-    const dt = Math.min(delta, 0.05);
 
     auroraMat1.uniforms.uTime.value = t;
-    auroraMat1.uniforms.uIntensity.value = 1.1;
+    auroraMat1.uniforms.uIntensity.value = 1.25;
     auroraMat2.uniforms.uTime.value = t * 0.8 + 12.0;
-    auroraMat2.uniforms.uIntensity.value = 0.9;
+    auroraMat2.uniforms.uIntensity.value = 1.1;
 
     if (starRef.current) {
       starRef.current.rotation.z = t * 0.22;
@@ -48,31 +101,9 @@ export function EnvironmentSky() {
       starRef.current.scale.setScalar(pulse);
     }
 
-    if (snowRef.current) {
-      const [px, py, pz] = useGameStore.getState().playerPosition;
-      const posAttr = snowRef.current.geometry.getAttribute('position') as THREE.BufferAttribute;
-      const arr = posAttr.array as Float32Array;
-      const halfSpan = 70;
-
-      for (let i = 0; i < snowCount; i++) {
-        const idx = i * 3;
-        arr[idx] += (1.05 + Math.sin(t * 0.9 + snowData.phases[i]) * 0.55) * dt;
-        arr[idx + 1] -= snowData.speeds[i] * dt;
-        arr[idx + 2] += Math.cos(t * 0.75 + snowData.phases[i]) * 0.45 * dt;
-
-        // Keep snow volume seamlessly centered around Priiiii across the entire Winter Kingdom
-        if (arr[idx + 1] < py - 4) {
-          arr[idx + 1] = py + 36 + Math.random() * 8;
-          arr[idx] = px + (Math.random() - 0.5) * halfSpan * 2;
-          arr[idx + 2] = pz + (Math.random() - 0.5) * halfSpan * 2;
-        }
-        if (arr[idx] > px + halfSpan) arr[idx] -= halfSpan * 2;
-        else if (arr[idx] < px - halfSpan) arr[idx] += halfSpan * 2;
-        if (arr[idx + 2] > pz + halfSpan) arr[idx + 2] -= halfSpan * 2;
-        else if (arr[idx + 2] < pz - halfSpan) arr[idx + 2] += halfSpan * 2;
-      }
-      posAttr.needsUpdate = true;
-    }
+    const [px, py, pz] = useGameStore.getState().playerPosition;
+    snowMaterial.uniforms.uTime.value = t;
+    snowMaterial.uniforms.uPlayerPos.value.set(px, py, pz);
 
     // 3 periodic shooting stars streaking diagonally across the winter sky
     shootingStarRefs.current.forEach((grp, idx) => {
@@ -94,7 +125,7 @@ export function EnvironmentSky() {
   });
 
   const fogColor = '#091529';
-  const fogDensity = 0.0052;
+  const fogDensity = 0.0028;
 
   return (
     <group>
@@ -203,10 +234,14 @@ export function EnvironmentSky() {
 
       {/* Aurora Borealis Curtains */}
       <mesh position={[0, 60, -190]} rotation={[0.16, 0.1, 0]} material={auroraMat1}>
-        <planeGeometry args={[280, 48, 48, 12]} />
+        <planeGeometry args={[280, 48, 24, 6]} />
       </mesh>
       <mesh position={[-35, 66, -110]} rotation={[0.24, -0.45, 0]} material={auroraMat2}>
-        <planeGeometry args={[260, 40, 48, 12]} />
+        <planeGeometry args={[260, 40, 24, 6]} />
+      </mesh>
+      {/* Prominent Entrance Vista Aurora Ribbon framed right above the SANTA DIVYAM arch */}
+      <mesh position={[0, 38, 18]} rotation={[0.18, 0.08, 0]} material={auroraMat1}>
+        <planeGeometry args={[175, 36, 24, 6]} />
       </mesh>
 
       {/* Shooting Stars */}
@@ -235,19 +270,13 @@ export function EnvironmentSky() {
         </group>
       ))}
 
-      {/* Realistic Falling Snowflakes */}
-      <points ref={snowRef} frustumCulled={false}>
+      {/* GPU-driven Falling Snowflakes */}
+      <points key={snowCount} frustumCulled={false} material={snowMaterial}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[snowData.positions, 3]} />
+          <bufferAttribute attach="attributes-aSpeed" args={[snowData.speeds, 1]} />
+          <bufferAttribute attach="attributes-aPhase" args={[snowData.phases, 1]} />
         </bufferGeometry>
-        <pointsMaterial
-          size={0.35}
-          color="#f2f8ff"
-          transparent
-          opacity={0.82}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
       </points>
     </group>
   );

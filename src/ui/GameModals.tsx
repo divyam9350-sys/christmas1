@@ -194,7 +194,7 @@ export function GameModals() {
                       src={storyConfig.wishPhotoUrl}
                       alt={storyConfig.wishHeadline || 'Christmas Keepsake'}
                       referrerPolicy="no-referrer"
-                      style={{ width: '100%', maxHeight: '260px', objectFit: 'cover', display: 'block' }}
+                      style={{ width: '100%', maxHeight: '280px', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }}
                       onError={() => setWishPhotoError(true)}
                     />
                   </div>
@@ -305,19 +305,24 @@ export function GameModals() {
               <div>
                 <div style={{ marginBottom: '6px', color: '#f5cd73', fontWeight: 600 }}>Graphics Quality</div>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  {(['balanced', 'high'] as const).map((q) => (
+                  {(
+                    [
+                      { id: 'performance', label: 'Max FPS' },
+                      { id: 'balanced', label: 'Balanced' },
+                      { id: 'high', label: 'High' },
+                    ] as const
+                  ).map((q) => (
                     <button
-                      key={q}
+                      key={q.id}
                       className="btn-glass"
                       style={{
                         flex: 1,
-                        textTransform: 'capitalize',
-                        borderColor: graphics.quality === q ? '#f5cd73' : undefined,
-                        background: graphics.quality === q ? 'rgba(245, 205, 115, 0.16)' : undefined,
+                        borderColor: graphics.quality === q.id ? '#f5cd73' : undefined,
+                        background: graphics.quality === q.id ? 'rgba(245, 205, 115, 0.16)' : undefined,
                       }}
-                      onClick={() => updateGraphics({ quality: q })}
+                      onClick={() => updateGraphics({ quality: q.id })}
                     >
-                      {q} (60 FPS)
+                      {q.label}
                     </button>
                   ))}
                 </div>

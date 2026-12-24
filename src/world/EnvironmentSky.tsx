@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Environment, Lightformer, Sparkles, Stars } from '@react-three/drei';
 import * as THREE from 'three';
@@ -86,6 +86,14 @@ export function EnvironmentSky() {
       }),
     [],
   );
+
+  useEffect(() => {
+    return () => {
+      auroraMat1.dispose();
+      auroraMat2.dispose();
+      snowMaterial.dispose();
+    };
+  }, [auroraMat1, auroraMat2, snowMaterial]);
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;

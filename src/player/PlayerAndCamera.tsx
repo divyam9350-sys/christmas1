@@ -27,6 +27,7 @@ import { FIREWORK_CRATES } from '../world/FestivalMagicFX';
 import { CASTLE_WALL_SLOTS } from '../world/MemoryGalleryCastle';
 import { HOLIDAY_CUTOUTS } from '../world/HolidayCutouts';
 import { BELL_TOSS_POS, LANTERN_PIER_POS } from '../world/StarlightIceCarnival';
+import { MARKET_BOOTHS } from '../world/ChristmasMarketPlaza';
 import { FemaleCharacter, type PlayerEmoteMode } from './FemaleCharacter';
 import { registerSnowFootprint } from './SnowFootprints';
 import { AUTO_ALIGN_DELAY, stepCameraAutoAlign } from './cameraFollowMath';
@@ -67,6 +68,8 @@ export function PlayerAndCamera() {
   const camDistRef = useRef(7.2);
   const camPosSmooth = useRef(new THREE.Vector3(0, getWalkableHeight(SPAWN_POINT[0], SPAWN_POINT[2]) + 1.95, SPAWN_POINT[2] + 7.1));
   const camLookSmooth = useRef(new THREE.Vector3(0, getWalkableHeight(SPAWN_POINT[0], SPAWN_POINT[2]) + 2.05, 96));
+  const camGoalRef = useRef(new THREE.Vector3());
+  const lookGoalRef = useRef(new THREE.Vector3());
 
   const assetsReady = useGameStore((s) => s.assetsReady);
   const punchSignal = useGameStore((s) => s.punchSignal);
@@ -151,7 +154,7 @@ export function PlayerAndCamera() {
   const triggerInteraction = () => {
     const store = useGameStore.getState();
     if (store.phase !== 'playing') return;
-    if (store.showGallery || store.showMap || store.showTownNote || store.showSettings) {
+    if (store.showGallery || store.showMap || store.showTownNote || store.showSettings || store.showMarketGame) {
       return;
     }
     const target = store.nearbyInteraction;
@@ -219,8 +222,12 @@ export function PlayerAndCamera() {
       store.showToast('New Holiday Bell hung! Throw snowballs to test your aim!');
     } else if (target.kind === 'cocoa-stall') {
       soundEngine.playMagicChime();
-      startTimedEmote('wave', 2.4);
-      store.showToast('Warm Hot Cocoa & Winter Treats from the Carnival Market!');
+      startTimedEmote('wave', 2.0);
+      store.openMarketGame('match');
+      store.showToast('Warm Hot Cocoa served! Enjoy the Market Puzzles & Mini-Games!');
+    } else if (target.kind === 'market-game') {
+      soundEngine.playMagicChime();
+      store.openMarketGame(target.marketTab ?? 'match');
     } else if (target.kind === 'lake-dance') {
       soundEngine.playMagicChime();
       startTimedEmote('twirl', 3.8);
@@ -245,18 +252,29 @@ export function PlayerAndCamera() {
       keysRef.current[e.code] = true;
       if (e.code === 'KeyE') {
         triggerInteraction();
-      } else if (e.code === 'Digit1') {
-        useGameStore.getState().requestEmote('dance');
-      } else if (e.code === 'Digit2') {
-        useGameStore.getState().requestEmote('kiss');
-      } else if (e.code === 'Digit3') {
-        useGameStore.getState().requestEmote('twirl');
-      } else if (e.code === 'Digit4') {
-        useGameStore.getState().requestEmote('wave');
+      } else {
+        const st = useGameStore.getState();
+        const isModal =
+          st.showGallery || st.showMap || st.showTownNote || st.showSettings || st.showMarketGame;
+        if (st.phase === 'playing' && !isModal) {
+          if (e.code === 'Digit1') {
+            st.requestEmote('dance');
+          } else if (e.code === 'Digit2') {
+            st.requestEmote('kiss');
+          } else if (e.code === 'Digit3') {
+            st.requestEmote('twirl');
+          } else if (e.code === 'Digit4') {
+            st.requestEmote('wave');
+          }
+        }
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
       keysRef.current[e.code] = false;
+    };
+    const onWindowBlur = () => {
+      keysRef.current = {};
+      draggingRef.current = false;
     };
 
     const dom = gl.domElement;
@@ -288,6 +306,7 @@ export function PlayerAndCamera() {
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onWindowBlur);
     dom.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
@@ -296,6 +315,7 @@ export function PlayerAndCamera() {
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onWindowBlur);
       dom.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -334,24 +354,20 @@ export function PlayerAndCamera() {
       if (phase === 'wish-reveal') {
         posRef.current.set(0.35, palaceY, baseZ + 0.15);
         headingRef.current = 0.08;
-        const targetCam = new THREE.Vector3(2.8, palaceY + 2.15, baseZ + 4.8);
-        const lookAt = new THREE.Vector3(0, palaceY + 1.45, baseZ - 0.6);
-        camPosSmooth.current.lerp(targetCam, Math.min(1, delta * 2.8));
-        camLookSmooth.current.lerp(lookAt, Math.min(1, delta * 3.5));
+        camGoalRef.current.set(2.8, palaceY + 2.15, baseZ + 4.8);
+        lookGoalRef.current.set(0, palaceY + 1.45, baseZ - 0.6);
+        camPosSmooth.current.lerp(camGoalRef.current, Math.min(1, delta * 2.8));
+        camLookSmooth.current.lerp(lookGoalRef.current, Math.min(1, delta * 3.5));
       } else {
         const frame = evaluateReunionDirector(reunionRuntime.elapsed, palaceY, baseZ);
         posRef.current.set(frame.priiiiiPos.x, frame.priiiiiPos.y, frame.priiiiiPos.z);
         headingRef.current = frame.priiiiiYaw;
 
         const lerpRate = frame.shot === 'kiss' ? 2.6 : 3.1;
-        camPosSmooth.current.lerp(
-          new THREE.Vector3(frame.camPos.x, frame.camPos.y, frame.camPos.z),
-          Math.min(1, delta * lerpRate),
-        );
-        camLookSmooth.current.lerp(
-          new THREE.Vector3(frame.camLook.x, frame.camLook.y, frame.camLook.z),
-          Math.min(1, delta * (lerpRate + 1.2)),
-        );
+        camGoalRef.current.set(frame.camPos.x, frame.camPos.y, frame.camPos.z);
+        lookGoalRef.current.set(frame.camLook.x, frame.camLook.y, frame.camLook.z);
+        camPosSmooth.current.lerp(camGoalRef.current, Math.min(1, delta * lerpRate));
+        camLookSmooth.current.lerp(lookGoalRef.current, Math.min(1, delta * (lerpRate + 1.2)));
       }
 
       if (playerGroupRef.current) {
@@ -374,37 +390,36 @@ export function PlayerAndCamera() {
       alignSettleTimerRef.current = 0;
     }
 
-    if (keys['KeyQ'] || keys['ArrowLeft']) {
-      camYawRef.current += 1.75 * delta;
-      manualLookCooldownRef.current = 2.8;
-      alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
-      alignSettleTimerRef.current = 0;
-    }
-    if (keys['KeyR'] || keys['ArrowRight']) {
-      camYawRef.current -= 1.75 * delta;
-      manualLookCooldownRef.current = 2.8;
-      alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
-      alignSettleTimerRef.current = 0;
+    const modalOpen =
+      store.showGallery || store.showMap || store.showTownNote || store.showSettings || store.showMarketGame;
+
+    if (!modalOpen) {
+      if (keys['KeyQ'] || keys['ArrowLeft']) {
+        camYawRef.current += 1.75 * delta;
+        manualLookCooldownRef.current = 2.8;
+        alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
+        alignSettleTimerRef.current = 0;
+      }
+      if (keys['KeyR'] || keys['ArrowRight']) {
+        camYawRef.current -= 1.75 * delta;
+        manualLookCooldownRef.current = 2.8;
+        alignDelayTimerRef.current = AUTO_ALIGN_DELAY;
+        alignSettleTimerRef.current = 0;
+      }
     }
 
     let inputForward = 0;
     let inputRight = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) inputForward += 1;
-    if (keys['KeyS'] || keys['ArrowDown']) inputForward -= 1;
-    if (keys['KeyA']) inputRight -= 1;
-    if (keys['KeyD']) inputRight += 1;
+    if (!modalOpen) {
+      if (keys['KeyW'] || keys['ArrowUp']) inputForward += 1;
+      if (keys['KeyS'] || keys['ArrowDown']) inputForward -= 1;
+      if (keys['KeyA']) inputRight -= 1;
+      if (keys['KeyD']) inputRight += 1;
 
-    if (Math.abs(store.mobileMoveInput.x) > 0.05 || Math.abs(store.mobileMoveInput.y) > 0.05) {
-      inputRight += store.mobileMoveInput.x;
-      inputForward += store.mobileMoveInput.y;
-    }
-
-    const modalOpen =
-      store.showGallery || store.showMap || store.showTownNote || store.showSettings;
-
-    if (modalOpen) {
-      inputForward = 0;
-      inputRight = 0;
+      if (Math.abs(store.mobileMoveInput.x) > 0.05 || Math.abs(store.mobileMoveInput.y) > 0.05) {
+        inputRight += store.mobileMoveInput.x;
+        inputForward += store.mobileMoveInput.y;
+      }
     }
 
     const hasManualInput = Math.hypot(inputForward, inputRight) > 0.05;
@@ -639,14 +654,10 @@ export function PlayerAndCamera() {
     const lookTargetX = posRef.current.x + Math.sin(headingRef.current) * lookAhead;
     const lookTargetZ = posRef.current.z + Math.cos(headingRef.current) * lookAhead;
 
-    camPosSmooth.current.lerp(
-      new THREE.Vector3(desiredCamX, desiredCamY, desiredCamZ),
-      Math.min(1, delta * 5.6),
-    );
-    camLookSmooth.current.lerp(
-      new THREE.Vector3(lookTargetX, posRef.current.y + 1.48, lookTargetZ),
-      Math.min(1, delta * 7.8),
-    );
+    camGoalRef.current.set(desiredCamX, desiredCamY, desiredCamZ);
+    lookGoalRef.current.set(lookTargetX, posRef.current.y + 1.48, lookTargetZ);
+    camPosSmooth.current.lerp(camGoalRef.current, Math.min(1, delta * 5.6));
+    camLookSmooth.current.lerp(lookGoalRef.current, Math.min(1, delta * 7.8));
 
     if (traumaRef.current > 0.001) {
       traumaRef.current = Math.max(0, traumaRef.current - delta * 2.1);
@@ -801,15 +812,18 @@ export function PlayerAndCamera() {
       }
     }
 
-    const dCocoa = Math.hypot(posRef.current.x - 97.5, posRef.current.z - 36.0);
-    if (dCocoa < 4.5 && dCocoa < bestDist) {
-      bestDist = dCocoa;
-      bestTarget = {
-        id: 'carnival-cocoa-stall',
-        label: 'Grab Hot Cocoa & Market Treats',
-        sublabel: 'Carnival Holiday Market',
-        kind: 'cocoa-stall',
-      };
+    for (const booth of MARKET_BOOTHS) {
+      const dm = Math.hypot(posRef.current.x - booth.x, posRef.current.z - booth.z);
+      if (dm < booth.radius && dm < bestDist) {
+        bestDist = dm;
+        bestTarget = {
+          id: booth.id,
+          label: booth.label,
+          sublabel: booth.sublabel,
+          kind: booth.isCocoa ? 'cocoa-stall' : 'market-game',
+          marketTab: booth.tab,
+        };
+      }
     }
 
     const dLake = Math.hypot(posRef.current.x - LAKE_CENTER[0], posRef.current.z - LAKE_CENTER[1]);
@@ -857,8 +871,9 @@ export function PlayerAndCamera() {
       posRef.current.x - PALACE_GIFT_POS[0],
       posRef.current.z - PALACE_GIFT_POS[2],
     );
-    if (dGift < 3.4 && store.reunionCompleted) {
-      bestDist = dGift;
+    if (dGift < 3.4 && store.reunionCompleted && dGift < bestDist) {
+      // Prioritize the glowing present over Santa's replay trigger when standing near the gift
+      bestDist = dGift < 2.8 ? Math.max(0, dGift - 1.5) : dGift;
       bestTarget = {
         id: 'palace-gift',
         label: 'Open Your Christmas Present',
@@ -909,7 +924,11 @@ export function PlayerAndCamera() {
       };
     }
 
-    if (store.nearbyInteraction?.id !== bestTarget?.id) {
+    if (
+      store.nearbyInteraction?.id !== bestTarget?.id ||
+      store.nearbyInteraction?.label !== bestTarget?.label ||
+      store.nearbyInteraction?.sublabel !== bestTarget?.sublabel
+    ) {
       store.setNearbyInteraction(bestTarget);
     }
   });

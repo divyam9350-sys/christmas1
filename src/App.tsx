@@ -8,6 +8,7 @@ import { MobileControls } from './ui/MobileControls';
 import { WinterKingdomMapModal } from './ui/WinterKingdomMapModal';
 import { PhotoGalleryModal } from './ui/PhotoGalleryModal';
 import { GameModals } from './ui/GameModals';
+import { MarketGamesModal } from './ui/MarketGamesModal';
 
 export function App() {
   const phase = useGameStore((s) => s.phase);
@@ -45,6 +46,7 @@ export function App() {
       <MobileControls />
       <WinterKingdomMapModal />
       <PhotoGalleryModal />
+      <MarketGamesModal />
       <GameModals />
     </main>
   );

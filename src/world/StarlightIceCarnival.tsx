@@ -12,6 +12,7 @@ import {
 import { getIceTextures, getWoodTexture } from '../graphics/proceduralTextures';
 import { useGameStore } from '../state/useGameStore';
 import { ICE_LEVEL, LAKE_CENTER, getTerrainHeight } from './terrainMath';
+import { ChristmasMarketPlaza } from './ChristmasMarketPlaza';
 import { WorldModel } from './WorldModel';
 
 export const LANTERN_PIER_POS: [number, number] = [88, 31.5];
@@ -542,7 +543,6 @@ export function StarlightIceCarnival() {
 
   const gazeboY = getTerrainHeight(70, 50);
   const boothY = getTerrainHeight(71.5, 37.5);
-  const marketY = getTerrainHeight(97.5, 36.0);
 
   return (
     <group name="StarlightIceCarnival">
@@ -639,52 +639,8 @@ export function StarlightIceCarnival() {
         );
       })}
 
-      {/* Carnival Holiday Cocoa & Gift Market Stall [97.5, 36.0] */}
-      <group position={[97.5, marketY, 36.0]} rotation={[0, -0.82, 0]}>
-        <WorldModel
-          src="/world/downloaded/hot-cocoa-stand.glb"
-          position={[0, 0, -0.85]}
-          targetHeight={5.2}
-        />
-        <mesh position={[0, 2.55, 0.4]}>
-          <sphereGeometry args={[0.14, 8, 8]} />
-          <meshStandardMaterial color="#ffe599" emissive="#ffc247" emissiveIntensity={2.6} />
-        </mesh>
-
-        <group position={[0, 0, -0.45]}>
-          <CarnivalVillager
-            mode="shopkeep"
-            style={{ coatColor: '#1e6e50', scarfColor: '#ffd466', hatColor: '#c92a49', skinTone: '#f4c7ab' }}
-          />
-        </group>
-
-        <group position={[-1.0, 0, 1.55]} rotation={[0, 2.8, 0]}>
-          <CarnivalVillager
-            mode="shopper"
-            style={{
-              coatColor: '#7a2e7d',
-              scarfColor: '#ff9ebb',
-              hatColor: '#ffe082',
-              skinTone: '#f2bfa2',
-              prop: 'cocoa',
-            }}
-            phaseOffset={0.8}
-          />
-        </group>
-        <group position={[1.15, 0, 1.6]} rotation={[0, -2.75, 0]}>
-          <CarnivalVillager
-            mode="shopper"
-            style={{
-              coatColor: '#2d5c9e',
-              scarfColor: '#ffe28a',
-              hatColor: '#b71c32',
-              skinTone: '#e6b090',
-              prop: 'bag',
-            }}
-            phaseOffset={2.2}
-          />
-        </group>
-      </group>
+      {/* Full Redesigned Starlight Christmas Market Plaza (Puzzles, Mini-Games, Cocoa & 7 3D Shops) */}
+      <ChristmasMarketPlaza />
 
       {/* Spectators Beside Snowball Bell-Toss Booth */}
       <group position={[69.6, getTerrainHeight(69.6, 42.6), 42.6]} rotation={[0, 2.2, 0]}>

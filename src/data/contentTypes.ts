@@ -57,36 +57,47 @@ export const FALLBACK_CONTENT: ChristmasContentPayload = {
 };
 
 function sanitizeStoryConfig(raw?: Partial<StoryConfigRecord> | null): StoryConfigRecord {
-  if (!raw) return FALLBACK_CONTENT.storyConfig;
+  const fb = FALLBACK_CONTENT.storyConfig;
+  if (!raw) return fb;
+  const pick = (val: string | undefined, fallback: string) =>
+    typeof val === 'string' && val.trim().length > 0 ? val : fallback;
   return {
-    herName: raw.herName || EMPTY_STORY_CONFIG.herName,
-    myName: raw.myName || EMPTY_STORY_CONFIG.myName,
-    introOpening: raw.introOpening ?? '',
-    townNote: raw.townNote ?? '',
-    santaLine1: raw.santaLine1 ?? '',
-    santaLine2: raw.santaLine2 ?? '',
-    santaLine3: raw.santaLine3 ?? '',
-    wishHeadline: raw.wishHeadline ?? '',
-    wishDescription: raw.wishDescription ?? '',
-    wishPhotoUrl: raw.wishPhotoUrl ?? '',
-    personalLetter: raw.personalLetter ?? '',
-    closingMessage: raw.closingMessage ?? '',
+    herName: pick(raw.herName, fb.herName),
+    myName: pick(raw.myName, fb.myName),
+    introOpening: raw.introOpening ?? fb.introOpening,
+    townNote: pick(raw.townNote, fb.townNote),
+    santaLine1: pick(raw.santaLine1, fb.santaLine1),
+    santaLine2: pick(raw.santaLine2, fb.santaLine2),
+    santaLine3: pick(raw.santaLine3, fb.santaLine3),
+    wishHeadline: pick(raw.wishHeadline, fb.wishHeadline),
+    wishDescription: pick(raw.wishDescription, fb.wishDescription),
+    wishPhotoUrl: pick(raw.wishPhotoUrl, fb.wishPhotoUrl),
+    personalLetter: pick(raw.personalLetter, fb.personalLetter),
+    closingMessage: pick(raw.closingMessage, fb.closingMessage),
   };
 }
 
+function getFallbackRotation(id: string): number | undefined {
+  const match = FALLBACK_CONTENT.memories.find((m) => m.id === id);
+  return typeof match?.rotationDeg === 'number' ? match.rotationDeg : undefined;
+}
+
 function sanitizeMemories(raw?: unknown): MemoryRecord[] {
-  if (!Array.isArray(raw)) return FALLBACK_CONTENT.memories;
+  if (!Array.isArray(raw) || raw.length === 0) return FALLBACK_CONTENT.memories;
   return raw.map((item, idx) => {
     const m = (item ?? {}) as Partial<MemoryRecord>;
+    const id = String(m.id ?? `memory-${idx + 1}`);
+    const rotationDeg =
+      typeof m.rotationDeg === 'number' ? m.rotationDeg : getFallbackRotation(id);
     return {
-      id: String(m.id ?? `memory-${idx + 1}`),
+      id,
       title: m.title ?? '',
       dateLabel: m.dateLabel ?? '',
       caption: m.caption ?? '',
       imageUrl: m.imageUrl ?? '',
       category: (m.category as MemoryCategory) || 'our-story',
       sortOrder: typeof m.sortOrder === 'number' ? m.sortOrder : idx + 1,
-      ...(typeof m.rotationDeg === 'number' ? { rotationDeg: m.rotationDeg } : {}),
+      ...(typeof rotationDeg === 'number' ? { rotationDeg } : {}),
     };
   });
 }
@@ -111,20 +122,26 @@ async function loadFromPublicSupabaseEnv(): Promise<ChristmasContentPayload | nu
 
     return {
       memories: Array.isArray(memRows) && memRows.length > 0
-        ? memRows.map((r, idx) => ({
-            id: String(r.id ?? `memory-${idx + 1}`),
-            title: String(r.title ?? ''),
-            dateLabel: String(r.date_label ?? ''),
-            caption: String(r.caption ?? ''),
-            imageUrl: String(r.image_url ?? ''),
-            category: (String(r.category || 'our-story') as MemoryCategory),
-            sortOrder: typeof r.sort_order === 'number' ? r.sort_order : idx + 1,
-          }))
+        ? memRows.map((r, idx) => {
+            const id = String(r.id ?? `memory-${idx + 1}`);
+            const rotationDeg =
+              typeof r.rotation_deg === 'number' ? r.rotation_deg : getFallbackRotation(id);
+            return {
+              id,
+              title: String(r.title ?? ''),
+              dateLabel: String(r.date_label ?? ''),
+              caption: String(r.caption ?? ''),
+              imageUrl: String(r.image_url ?? ''),
+              category: (String(r.category || 'our-story') as MemoryCategory),
+              sortOrder: typeof r.sort_order === 'number' ? r.sort_order : idx + 1,
+              ...(typeof rotationDeg === 'number' ? { rotationDeg } : {}),
+            };
+          })
         : FALLBACK_CONTENT.memories,
       storyConfig: s
-        ? {
-            herName: String(s.her_name || EMPTY_STORY_CONFIG.herName),
-            myName: String(s.my_name || EMPTY_STORY_CONFIG.myName),
+        ? sanitizeStoryConfig({
+            herName: String(s.her_name || ''),
+            myName: String(s.my_name || ''),
             introOpening: String(s.intro_opening ?? ''),
             townNote: String(s.town_note ?? ''),
             santaLine1: String(s.santa_line_1 ?? ''),
@@ -135,7 +152,7 @@ async function loadFromPublicSupabaseEnv(): Promise<ChristmasContentPayload | nu
             wishPhotoUrl: String(s.wish_photo_url ?? ''),
             personalLetter: String(s.personal_letter ?? ''),
             closingMessage: String(s.closing_message ?? ''),
-          }
+          })
         : FALLBACK_CONTENT.storyConfig,
     };
   } catch {

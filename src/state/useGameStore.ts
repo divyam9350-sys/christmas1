@@ -46,10 +46,12 @@ export interface InteractionTarget {
     | 'bell-toss'
     | 'bell-reset'
     | 'cocoa-stall'
+    | 'market-game'
     | 'golden-bell'
     | 'reindeer-pet'
     | 'firework-crate';
   memoryIndex?: number;
+  marketTab?: 'match' | 'slide' | 'catch';
   posePosition?: [number, number, number];
   poseHeading?: number;
 }
@@ -101,6 +103,9 @@ interface GameStore {
   showMap: boolean;
   showTownNote: boolean;
   showSettings: boolean;
+  showMarketGame: boolean;
+  marketGameTab: 'match' | 'slide' | 'catch';
+  marketStars: number;
 
   // Player state & Auto-Guide
   nearbyInteraction: InteractionTarget | null;
@@ -146,6 +151,9 @@ interface GameStore {
   setShowMap: (v: boolean) => void;
   setShowTownNote: (v: boolean) => void;
   setShowSettings: (v: boolean) => void;
+  openMarketGame: (tab?: 'match' | 'slide' | 'catch') => void;
+  closeMarketGame: () => void;
+  addMarketStars: (amount: number) => void;
 
   setNearbyInteraction: (target: InteractionTarget | null) => void;
   setPlayerTransform: (pos: [number, number, number], heading: number) => void;
@@ -189,6 +197,7 @@ function syncBodyPhase(phase: GamePhase) {
 syncBodyPhase('title');
 
 let seqCounter = 1;
+let toastTimerId: number | null = null;
 
 export const useGameStore = create<GameStore>((set, get) => ({
   phase: 'title',
@@ -227,6 +236,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
   showMap: false,
   showTownNote: false,
   showSettings: false,
+  showMarketGame: false,
+  marketGameTab: 'match',
+  marketStars: 0,
 
   nearbyInteraction: null,
   playerPosition: SPAWN_POINT,
@@ -319,6 +331,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
   setShowMap: (showMap) => set({ showMap }),
   setShowTownNote: (showTownNote) => set({ showTownNote }),
   setShowSettings: (showSettings) => set({ showSettings }),
+  openMarketGame: (tab = 'match') => set({ showMarketGame: true, marketGameTab: tab }),
+  closeMarketGame: () => set({ showMarketGame: false }),
+  addMarketStars: (amount) =>
+    set((s) => ({ marketStars: s.marketStars + Math.max(0, amount) })),
 
   setNearbyInteraction: (nearbyInteraction) => set({ nearbyInteraction }),
   setPlayerTransform: (playerPosition, playerHeading) => set({ playerPosition, playerHeading }),
@@ -419,8 +435,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
     return q;
   },
   showToast: (msg) => {
+    if (toastTimerId !== null) {
+      window.clearTimeout(toastTimerId);
+      toastTimerId = null;
+    }
     set({ toastMessage: msg });
-    window.setTimeout(() => {
+    toastTimerId = window.setTimeout(() => {
+      toastTimerId = null;
       if (get().toastMessage === msg) set({ toastMessage: null });
     }, 3400);
   },

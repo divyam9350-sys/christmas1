@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, ImageOff, X } from 'lucide-react';
 import type { MemoryRecord } from '../data/contentTypes';
 import { useGameStore } from '../state/useGameStore';
@@ -54,6 +54,24 @@ export function PhotoGalleryModal() {
   const active = memories[activeGalleryIndex] ?? memories[0];
   const activeSrc = useUprightImageUrl(active?.imageUrl, active?.rotationDeg ?? 0);
 
+  useEffect(() => {
+    if (!showGallery) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeGallery();
+      } else if (e.key === 'ArrowLeft' && memories.length > 1) {
+        e.preventDefault();
+        openGallery((activeGalleryIndex - 1 + memories.length) % memories.length);
+      } else if (e.key === 'ArrowRight' && memories.length > 1) {
+        e.preventDefault();
+        openGallery((activeGalleryIndex + 1) % memories.length);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeGalleryIndex, closeGallery, memories.length, openGallery, showGallery]);
+
   if (!showGallery) return null;
 
   return (
@@ -79,7 +97,7 @@ export function PhotoGalleryModal() {
               Our Memories
             </h2>
           </div>
-          <button className="btn-glass" onClick={closeGallery}>
+          <button className="btn-glass" onClick={closeGallery} aria-label="Close gallery">
             <X size={16} />
           </button>
         </div>
@@ -108,7 +126,7 @@ export function PhotoGalleryModal() {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'minmax(260px, 1.35fr) minmax(220px, 1fr)',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
                   gap: '18px',
                   padding: '14px',
                   borderRadius: '16px',
@@ -163,6 +181,7 @@ export function PhotoGalleryModal() {
                         color: '#e8efff',
                         margin: '4px 0 8px',
                         whiteSpace: 'pre-wrap',
+                        overflowWrap: 'anywhere',
                       }}
                     >
                       {active.caption}
@@ -173,6 +192,7 @@ export function PhotoGalleryModal() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: 'auto' }}>
                       <button
                         className="btn-glass"
+                        aria-label="Previous photo"
                         onClick={() =>
                           openGallery((activeGalleryIndex - 1 + memories.length) % memories.length)
                         }
@@ -184,6 +204,7 @@ export function PhotoGalleryModal() {
                       </span>
                       <button
                         className="btn-glass"
+                        aria-label="Next photo"
                         onClick={() => openGallery((activeGalleryIndex + 1) % memories.length)}
                       >
                         <ChevronRight size={16} />

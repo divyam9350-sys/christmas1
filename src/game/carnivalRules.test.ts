@@ -9,7 +9,7 @@ import {
   computeBellHitDamageFactor,
   getKidPhaseAtElapsed,
   resolveBellTossThrow,
-} from './carnivalRules';
+} from './carnivalRules.ts';
 
 test('bell toss reaches break threshold cleanly in 5 throws of 20', () => {
   let score = 0;

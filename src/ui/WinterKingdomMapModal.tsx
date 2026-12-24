@@ -1,4 +1,5 @@
-import { MapPin, Navigation, X } from 'lucide-react';
+import { useEffect } from 'react';
+import { MapPin, Navigation, Store, X } from 'lucide-react';
 import { STORY_STOPS } from '../config/christmasConfig';
 import { useGameStore } from '../state/useGameStore';
 import {
@@ -26,6 +27,18 @@ export function WinterKingdomMapModal() {
   const requestTeleport = useGameStore((s) => s.requestTeleport);
   const setAutoWalkTarget = useGameStore((s) => s.setAutoWalkTarget);
   const showToast = useGameStore((s) => s.showToast);
+
+  useEffect(() => {
+    if (!showMap) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowMap(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [setShowMap, showMap]);
 
   if (!showMap) return null;
 
@@ -67,7 +80,7 @@ export function WinterKingdomMapModal() {
               World Map & Fast Travel
             </h2>
           </div>
-          <button className="btn-glass" onClick={() => setShowMap(false)}>
+          <button className="btn-glass" onClick={() => setShowMap(false)} aria-label="Close map">
             <X size={16} />
           </button>
         </div>
@@ -75,7 +88,7 @@ export function WinterKingdomMapModal() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'minmax(240px, 1fr) minmax(220px, 260px)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
             gap: '18px',
             alignItems: 'start',
           }}
@@ -161,6 +174,39 @@ export function WinterKingdomMapModal() {
                 );
               })}
 
+              {/* Starlight Market Plaza Clickable Pin */}
+              <g
+                style={{ cursor: 'pointer' }}
+                onClick={() => handleFastTravel(101.2, 34.8, -2.2, 'Starlight Market Plaza')}
+              >
+                <rect
+                  x={worldToMap(108, 26)[0] - 11}
+                  y={worldToMap(108, 26)[1] - 11}
+                  width="22"
+                  height="22"
+                  rx="6"
+                  fill="rgba(255, 130, 175, 0.24)"
+                  stroke="#ff9ec2"
+                  strokeWidth="1.5"
+                />
+                <circle
+                  cx={worldToMap(108, 26)[0]}
+                  cy={worldToMap(108, 26)[1]}
+                  r="4"
+                  fill="#ffe599"
+                />
+                <text
+                  x={worldToMap(108, 26)[0]}
+                  y={worldToMap(108, 26)[1] - 15}
+                  textAnchor="middle"
+                  fill="#ffd2e4"
+                  fontSize="9.5"
+                  fontWeight="600"
+                >
+                  Market Plaza
+                </text>
+              </g>
+
               {/* Enchanted Forest label */}
               <text
                 x={worldToMap(-85, 15)[0]}
@@ -218,6 +264,42 @@ export function WinterKingdomMapModal() {
                 </div>
               </div>
             ))}
+
+            {/* Market Plaza Quick-Travel Card */}
+            <div
+              style={{
+                padding: '10px 12px',
+                borderRadius: '12px',
+                background: 'rgba(255, 145, 185, 0.08)',
+                border: '1px solid rgba(255, 165, 200, 0.28)',
+              }}
+            >
+              <div style={{ fontSize: '13px', fontWeight: 600, color: '#ffe5ef', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Store size={13} color="#ff9ec2" />
+                Starlight Market Plaza
+              </div>
+              <div style={{ fontSize: '11px', opacity: 0.78, margin: '2px 0 8px' }}>
+                Festive stalls, Candy Match, Photo Slide & Gift Catch
+              </div>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <button
+                  className="btn-glass"
+                  style={{ fontSize: '11px', padding: '5px 10px', flex: 1 }}
+                  onClick={() => handleFastTravel(101.2, 34.8, -2.2, 'Starlight Market Plaza')}
+                >
+                  <MapPin size={12} />
+                  Teleport
+                </button>
+                <button
+                  className="btn-glass"
+                  style={{ fontSize: '11px', padding: '5px 10px', flex: 1 }}
+                  onClick={() => handleWalkGuide(101.2, 34.8, 'Starlight Market Plaza')}
+                >
+                  <Navigation size={12} />
+                  Walk
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

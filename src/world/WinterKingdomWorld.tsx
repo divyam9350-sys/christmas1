@@ -16,6 +16,7 @@ import { StarlightIceCarnival } from './StarlightIceCarnival';
 import { HolidayCutouts } from './HolidayCutouts';
 import { WinterKingdomEntrance } from './WinterKingdomEntrance';
 import { WinterLandscapeExpansion } from './WinterLandscapeExpansion';
+import { WinterKingdomRoads } from './WinterKingdomRoads';
 
 function TrailLamp({ position }: { position: [number, number, number] }) {
   return (
@@ -65,7 +66,8 @@ export function WinterKingdomWorld() {
 
     const norm = geo.attributes.normal as THREE.BufferAttribute;
     const snowCol = new THREE.Color('#ebf4ff');
-    const pathCol = new THREE.Color('#b6a999');
+    // Subtle cool packed frost-stone underbed beneath the real 3D cobblestone & slab GLB roads
+    const pathCol = new THREE.Color('#9ea9be');
     const rockCol = new THREE.Color('#5a677d');
     const tmp = new THREE.Color();
 
@@ -83,10 +85,9 @@ export function WinterKingdomWorld() {
 
       if (path > 0.02 && y > ICE_LEVEL) {
         if (z > 55) {
-          // Clean frosty twilight-blue snow promenade matching the intro video final frame
-          tmp.lerp(new THREE.Color('#c8d6ec'), path * 0.65);
+          tmp.lerp(new THREE.Color('#c2d0e6'), path * 0.52);
         } else {
-          tmp.lerp(pathCol, path * 0.72);
+          tmp.lerp(pathCol, path * 0.45);
         }
       }
 
@@ -123,20 +124,21 @@ export function WinterKingdomWorld() {
 
   return (
     <group name="WinterKingdomWorld">
-      {/* Main Displaced Snowy Terrain */}
+      {/* Main Displaced Snowy Terrain (lightweight standard PBR + normal map for fast full-screen shading) */}
       <mesh geometry={terrainGeo} receiveShadow>
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           map={snowTex.map}
           normalMap={snowTex.normalMap}
           normalScale={new THREE.Vector2(0.55, 0.55)}
           roughnessMap={snowTex.roughnessMap}
-          roughness={0.7}
-          metalness={0.04}
-          clearcoat={0.2}
-          clearcoatRoughness={0.4}
+          roughness={0.68}
+          metalness={0.05}
           vertexColors
         />
       </mesh>
+
+      {/* Real 3D Downloaded Cobblestone, Stone Path, Snowbank & Wall Network */}
+      <WinterKingdomRoads />
 
       {/* Trail Lanterns */}
       {trailLamps.map((pos, i) => (
@@ -208,33 +210,39 @@ export function WinterKingdomWorld() {
           position={[6, getTerrainHeight(6, 6), 6]}
           rotation={[0, -2.2, 0]}
           targetHeight={2.1}
+          castShadow={false}
         />
         <WorldModel
           src="/world/props/melting-snowman.glb"
           position={[-6.5, getTerrainHeight(-6.5, 5), 5]}
           rotation={[0, 0.5, 0]}
           targetHeight={2.1}
+          castShadow={false}
         />
         <WorldModel
           src="/world/props/advent-candle-wreath.glb"
           position={[2.8, getTerrainHeight(2.8, 3.2), 3.2]}
           targetFootprint={1.25}
+          castShadow={false}
         />
         <WorldModel
           src="/world/props/christmas-bell-pair.glb"
           position={[-2.8, getTerrainHeight(-2.8, 3.0) + 0.15, 3.0]}
           targetHeight={1.15}
+          castShadow={false}
         />
         <WorldModel
           src="/world/props/christmas-fruitcake.glb"
           position={[5.2, getTerrainHeight(5.2, -5.5) + 0.6, -5.5]}
           targetFootprint={0.9}
+          castShadow={false}
         />
         <WorldModel
           src="/world/north-atlantic/GLB/Mid/SM_RockingChair_Realistic_Mid.glb"
           position={[7.8, getTerrainHeight(7.8, 5.2), 5.2]}
           rotation={[0, -1.2, 0]}
           scale={1.05}
+          castShadow={false}
         />
         {/* Wooden Town Note Post */}
         <group position={[-4.8, getTerrainHeight(-4.8, 9.2), 9.2]} rotation={[0, 0.35, 0]}>

@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
@@ -11,6 +12,7 @@ interface MemoryRow {
   image_url?: string | null;
   category?: string | null;
   sort_order?: number | null;
+  rotation_deg?: number | null;
 }
 
 interface StoryRow {
@@ -37,6 +39,7 @@ interface SeedContent {
     imageUrl: string;
     category: string;
     sortOrder: number;
+    rotationDeg?: number;
   }>;
   storyConfig: {
     herName: string;
@@ -63,10 +66,16 @@ function getSupabase(): { client: SupabaseClient; canWrite: boolean } | null {
     process.env.NEXT_PUBLIC_SUPABASE_URL ||
     process.env.VITE_SUPABASE_URL ||
     '';
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const serviceKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    ''
+  ).trim();
   const anonKey = (
     process.env.SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     process.env.VITE_SUPABASE_ANON_KEY ||
     ''
   ).trim();
@@ -114,8 +123,10 @@ const DEFAULT_SEED: SeedContent = {
 };
 
 async function readSeedJson(): Promise<SeedContent> {
+  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
   const candidates = [
     path.join(process.cwd(), 'src', 'data', 'christmasContent.json'),
+    path.resolve(moduleDir, '..', 'src', 'data', 'christmasContent.json'),
     path.join(process.cwd(), 'christmasContent.json'),
   ];
   for (const filePath of candidates) {
@@ -153,32 +164,69 @@ function mapStoryRow(s: StoryRow) {
   };
 }
 
-function mapMemoryRow(r: MemoryRow, idx: number) {
+function mapMemoryRow(
+  r: MemoryRow,
+  idx: number,
+  seedRotations: Map<string, number>,
+) {
+  const id = String(r.id);
+  const rotationDeg =
+    typeof r.rotation_deg === 'number' ? r.rotation_deg : seedRotations.get(id);
   return {
-    id: String(r.id),
+    id,
     title: r.title ?? '',
     dateLabel: r.date_label ?? '',
     caption: r.caption ?? '',
     imageUrl: r.image_url ?? '',
     category: r.category || 'our-story',
     sortOrder: typeof r.sort_order === 'number' ? r.sort_order : idx + 1,
+    ...(typeof rotationDeg === 'number' ? { rotationDeg } : {}),
   };
 }
 
-export async function getChristmasContent(): Promise<SeedContent> {
+function mergeStoryWithSeed(row: StoryRow, seed: SeedContent['storyConfig']): SeedContent['storyConfig'] {
+  const mapped = mapStoryRow(row);
+  const pick = (val: string, fallback: string) => (val.trim().length > 0 ? val : fallback);
+  return {
+    herName: pick(mapped.herName, seed.herName),
+    myName: pick(mapped.myName, seed.myName),
+    introOpening: mapped.introOpening || seed.introOpening,
+    townNote: pick(mapped.townNote, seed.townNote),
+    santaLine1: pick(mapped.santaLine1, seed.santaLine1),
+    santaLine2: pick(mapped.santaLine2, seed.santaLine2),
+    santaLine3: pick(mapped.santaLine3, seed.santaLine3),
+    wishHeadline: pick(mapped.wishHeadline, seed.wishHeadline),
+    wishDescription: pick(mapped.wishDescription, seed.wishDescription),
+    wishPhotoUrl: pick(mapped.wishPhotoUrl, seed.wishPhotoUrl),
+    personalLetter: pick(mapped.personalLetter, seed.personalLetter),
+    closingMessage: pick(mapped.closingMessage, seed.closingMessage),
+  };
+}
+
+function isStoryRowEmpty(row: StoryRow | null): boolean {
+  if (!row) return true;
+  return (
+    !row.personal_letter?.trim() &&
+    !row.town_note?.trim() &&
+    !row.santa_line_1?.trim() &&
+    !row.wish_headline?.trim()
+  );
+}
+
+async function fetchContentWithSource(): Promise<{ payload: SeedContent; source: 'supabase' | 'seed' }> {
   const seed = await readSeedJson();
   const sb = getSupabase();
   if (!sb) {
-    return seed;
+    return { payload: seed, source: 'seed' };
   }
 
   try {
     const { client, canWrite } = sb;
 
-    const [memRes, storyRes] = await Promise.all([
+    const [memResWithRot, storyRes] = await Promise.all([
       client
         .from('memories')
-        .select('id, title, date_label, caption, image_url, category, sort_order')
+        .select('id, title, date_label, caption, image_url, category, sort_order, rotation_deg')
         .order('sort_order', { ascending: true })
         .limit(20),
       client
@@ -190,10 +238,29 @@ export async function getChristmasContent(): Promise<SeedContent> {
         .maybeSingle(),
     ]);
 
-    const memRows = !memRes.error && Array.isArray(memRes.data) ? (memRes.data as MemoryRow[]) : null;
+    let hasRotationCol = !memResWithRot.error;
+    let memError = memResWithRot.error;
+    let memData: MemoryRow[] | null = Array.isArray(memResWithRot.data)
+      ? (memResWithRot.data as MemoryRow[])
+      : null;
+    // Gracefully support Supabase tables created before rotation_deg was added
+    if (memResWithRot.error && /rotation_deg/i.test(memResWithRot.error.message)) {
+      hasRotationCol = false;
+      const fallbackMemRes = await client
+        .from('memories')
+        .select('id, title, date_label, caption, image_url, category, sort_order')
+        .order('sort_order', { ascending: true })
+        .limit(20);
+      memError = fallbackMemRes.error;
+      memData = Array.isArray(fallbackMemRes.data)
+        ? (fallbackMemRes.data as MemoryRow[])
+        : null;
+    }
+
+    const memRows = !memError ? memData : null;
     const storyRow = !storyRes.error && storyRes.data ? (storyRes.data as StoryRow) : null;
 
-    if (canWrite && !storyRes.error && !storyRow && seed.storyConfig) {
+    if (canWrite && !storyRes.error && isStoryRowEmpty(storyRow) && seed.storyConfig) {
       const sc = seed.storyConfig;
       await client.from('story_config').upsert({
         id: 'main',
@@ -212,40 +279,66 @@ export async function getChristmasContent(): Promise<SeedContent> {
       });
     }
 
-    if (canWrite && !memRes.error && (!memRows || memRows.length === 0) && seed.memories.length > 0) {
-      await client.from('memories').upsert(
-        seed.memories.map((m) => ({
-          id: m.id,
-          title: m.title,
-          date_label: m.dateLabel,
-          caption: m.caption,
-          image_url: m.imageUrl,
-          category: m.category,
-          sort_order: m.sortOrder,
-        })),
-      );
+    if (canWrite && !memError && (!memRows || memRows.length === 0) && seed.memories.length > 0) {
+      const rows = seed.memories.map((m) => ({
+        id: m.id,
+        title: m.title,
+        date_label: m.dateLabel,
+        caption: m.caption,
+        image_url: m.imageUrl,
+        category: m.category,
+        sort_order: m.sortOrder,
+        ...(hasRotationCol ? { rotation_deg: m.rotationDeg ?? 0 } : {}),
+      }));
+      await client.from('memories').upsert(rows);
     }
 
+    const seedRotations = new Map<string, number>();
+    for (const m of seed.memories) {
+      if (typeof m.rotationDeg === 'number') seedRotations.set(m.id, m.rotationDeg);
+    }
+
+    const usedSupabase = Boolean((memRows && memRows.length > 0) || (storyRow && !isStoryRowEmpty(storyRow)));
+
     return {
-      memories: memRows && memRows.length > 0 ? memRows.map(mapMemoryRow) : seed.memories,
-      storyConfig: storyRow ? mapStoryRow(storyRow) : seed.storyConfig,
+      source: usedSupabase ? 'supabase' : 'seed',
+      payload: {
+        memories:
+          memRows && memRows.length > 0
+            ? memRows.map((row, idx) => mapMemoryRow(row, idx, seedRotations))
+            : seed.memories,
+        storyConfig: storyRow ? mergeStoryWithSeed(storyRow, seed.storyConfig) : seed.storyConfig,
+      },
     };
   } catch {
-    return seed;
+    return { payload: seed, source: 'seed' };
   }
+}
+
+export async function getChristmasContent(): Promise<SeedContent> {
+  const { payload } = await fetchContentWithSource();
+  return payload;
 }
 
 export default async function handler(_req: IncomingMessage, res: ServerResponse) {
   try {
-    const payload = await getChristmasContent();
+    const { payload, source } = await fetchContentWithSource();
+    if (payload.memories.length === 0) {
+      res.statusCode = 503;
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(JSON.stringify({ error: 'Seed content unavailable' }));
+      return;
+    }
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Source', source);
     res.end(JSON.stringify(payload));
   } catch {
-    res.statusCode = 200;
+    res.statusCode = 503;
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Cache-Control', 'no-store');
-    res.end(JSON.stringify(DEFAULT_SEED));
+    res.end(JSON.stringify({ error: 'Content temporarily unavailable' }));
   }
 }

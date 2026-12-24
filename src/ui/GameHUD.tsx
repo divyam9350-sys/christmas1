@@ -3,6 +3,7 @@ import {
   Images,
   Map as MapIcon,
   Settings,
+  Store,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -24,8 +25,10 @@ export function GameHUD() {
   const fireworksLaunched = useGameStore((s) => s.fireworksLaunched);
   const carnivalScore = useGameStore((s) => s.carnivalScore);
   const bellBroken = useGameStore((s) => s.bellBroken);
+  const marketStars = useGameStore((s) => s.marketStars);
 
   const openGallery = useGameStore((s) => s.openGallery);
+  const openMarketGame = useGameStore((s) => s.openMarketGame);
   const setShowMap = useGameStore((s) => s.setShowMap);
   const setShowSettings = useGameStore((s) => s.setShowSettings);
   const setAutoWalkTarget = useGameStore((s) => s.setAutoWalkTarget);
@@ -93,6 +96,9 @@ export function GameHUD() {
             {(carnivalScore > 0 || bellBroken || currentZone === 'frozen-lake') && (
               <span>{bellBroken ? '💥 Bell Shattered!' : `❄️ Bell Toss ${carnivalScore}/${BELL_BREAK_SCORE}`}</span>
             )}
+            {(marketStars > 0 || currentZone === 'frozen-lake') && (
+              <span>⭐ Market {marketStars}</span>
+            )}
           </div>
           {collectedBells.length >= GOLDEN_BELLS.length && (
             <div style={{ fontSize: '11px', color: '#7efcb8', fontWeight: 600 }}>
@@ -121,6 +127,10 @@ export function GameHUD() {
         <button className="btn-glass" onClick={() => openGallery(0)}>
           <Images size={15} color="#f5cd73" />
           <span>Gallery</span>
+        </button>
+        <button className="btn-glass" onClick={() => openMarketGame('match')}>
+          <Store size={15} color="#ff9ec2" />
+          <span>Market</span>
         </button>
         <button className="btn-glass" onClick={() => setShowMap(true)}>
           <MapIcon size={15} color="#82d4ff" />

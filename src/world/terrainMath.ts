@@ -91,6 +91,7 @@ export const GATE_CENTER: [number, number] = [0, 90];
 export const TOWN_CENTER: [number, number] = [0, 0];
 export const FOREST_CENTER: [number, number] = [-85, 15];
 export const LAKE_CENTER: [number, number] = [88, 48];
+export const MARKET_CENTER: [number, number] = [108, 26];
 export const CABIN_CENTER: [number, number] = [-85, -90];
 export const MEMORY_CASTLE_CENTER: [number, number] = [-85, -90];
 export const PALACE_CENTER: [number, number] = [0, -165];
@@ -173,6 +174,15 @@ export function getTerrainHeight(x: number, z: number): number {
     h = h * (1 - lakeMask) + -0.75 * lakeMask;
   }
 
+  // Level cobblestone terrace for the redesigned Starlight Christmas Market Plaza (108, 26)
+  const marketFlat = gaussian(x, z, MARKET_CENTER[0], MARKET_CENTER[1], 19, 17);
+  h = h * (1 - marketFlat * 0.96) + 0.28 * marketFlat;
+  if (x >= 96.5 && x <= 119.5 && z >= 15.0 && z <= 37.0) {
+    const innerEdge = Math.min(x - 96.5, 119.5 - x, z - 15.0, 37.0 - z);
+    const blend = smoothstep(0, 2.2, innerEdge);
+    h = h * (1 - blend) + 0.28 * blend;
+  }
+
   // Flat level courtyard & floor for Enterable Memory Gallery Castle (-85, -90)
   const castleFlat = gaussian(x, z, CABIN_CENTER[0], CABIN_CENTER[1], 24, 24);
   h = h * (1 - castleFlat * 0.98) + 0.35 * castleFlat;
@@ -211,7 +221,12 @@ export function isOnFrozenLake(x: number, z: number): boolean {
 export function getZoneAtPosition(x: number, z: number): ZoneId {
   if (Math.hypot(x - PALACE_CENTER[0], z - PALACE_CENTER[1]) < 36) return 'grand-palace';
   if (Math.hypot(x - CABIN_CENTER[0], z - CABIN_CENTER[1]) < 30) return 'warm-cabin';
-  if (Math.hypot(x - LAKE_CENTER[0], z - LAKE_CENTER[1]) < 34) return 'frozen-lake';
+  if (
+    Math.hypot(x - LAKE_CENTER[0], z - LAKE_CENTER[1]) < 34 ||
+    Math.hypot(x - MARKET_CENTER[0], z - MARKET_CENTER[1]) < 24
+  ) {
+    return 'frozen-lake';
+  }
   if (Math.hypot(x - TOWN_CENTER[0], z - TOWN_CENTER[1]) < 34) return 'christmas-town';
   if (z > 42 && Math.abs(x) < 42) return 'mountain-gate';
   return 'pine-forest';
@@ -220,10 +235,20 @@ export function getZoneAtPosition(x: number, z: number): ZoneId {
 export const STATIC_CIRCLE_COLLIDERS: CircleCollider[] = [
   { id: 'town-tree', x: 0, z: 0, radius: 2.4 },
   { id: 'palace-tree', x: -12, z: -150, radius: 2.2 },
-  // Center Ice Crystal Fountain, Bell-Toss Booth & Market Stall on Starlight Ice Carnival
+  // Center Ice Crystal Fountain & Bell-Toss Booth on Starlight Ice Carnival
   { id: 'carnival-fountain', x: LAKE_CENTER[0], z: LAKE_CENTER[1], radius: 2.1 },
   { id: 'carnival-bell-booth', x: 71.5, z: 37.5, radius: 1.55 },
-  { id: 'carnival-market-stall', x: 97.5, z: 36.0, radius: 2.1 },
+  // Starlight Christmas Market Plaza centerpiece & flanking booths
+  { id: 'market-center-tree', x: 108.0, z: 26.0, radius: 1.85 },
+  { id: 'market-cocoa-stand', x: 100.8, z: 22.8, radius: 2.1 },
+  { id: 'market-gingerbread', x: 108.0, z: 17.5, radius: 2.6 },
+  { id: 'market-candy-shop', x: 115.2, z: 22.0, radius: 2.4 },
+  { id: 'market-ornament-shop', x: 116.4, z: 29.0, radius: 2.4 },
+  { id: 'market-lights-shop', x: 112.4, z: 34.4, radius: 2.4 },
+  { id: 'market-gift-stall', x: 99.8, z: 29.4, radius: 2.0 },
+  { id: 'market-tree-lot', x: 105.0, z: 35.8, radius: 2.0 },
+  // Memory Gallery Castle central marble dais & crystal heart pedestal
+  { id: 'castle-heart-dais', x: MEMORY_CASTLE_CENTER[0], z: MEMORY_CASTLE_CENTER[1], radius: 1.6 },
 ];
 
 export const STATIC_BOX_COLLIDERS: BoxCollider[] = [

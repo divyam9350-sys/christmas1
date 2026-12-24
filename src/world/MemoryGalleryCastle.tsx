@@ -439,12 +439,21 @@ function FloatingMemoryPolaroid({
       rotation={[0, angle, 0]}
       onClick={(e) => {
         e.stopPropagation();
+        const st = useGameStore.getState();
+        const modalOpen =
+          st.showGallery || st.showMap || st.showTownNote || st.showSettings || st.showMarketGame;
+        if (st.phase !== 'playing' || modalOpen) return;
+        document.body.style.cursor = '';
+        setHoveredIndex(null);
         onSelect();
       }}
       onPointerOver={(e) => {
         e.stopPropagation();
-        setHoveredIndex(index);
-        document.body.style.cursor = 'pointer';
+        const st = useGameStore.getState();
+        if (st.phase === 'playing') {
+          setHoveredIndex(index);
+          document.body.style.cursor = 'pointer';
+        }
       }}
       onPointerOut={() => {
         setHoveredIndex(null);
@@ -494,7 +503,21 @@ function RoyalAltarTapestry({
       position={position}
       onClick={(e) => {
         e.stopPropagation();
+        const st = useGameStore.getState();
+        const modalOpen =
+          st.showGallery || st.showMap || st.showTownNote || st.showSettings || st.showMarketGame;
+        if (st.phase !== 'playing' || modalOpen) return;
+        document.body.style.cursor = '';
         onSelect();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        if (useGameStore.getState().phase === 'playing') {
+          document.body.style.cursor = 'pointer';
+        }
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = '';
       }}
     >
       {/* Heavy gilded arch-backed wall frame */}
@@ -787,7 +810,21 @@ export function MemoryGalleryCastle() {
           position={[0, 2.45, 0]}
           onClick={(e) => {
             e.stopPropagation();
+            const st = useGameStore.getState();
+            const modalOpen =
+              st.showGallery || st.showMap || st.showTownNote || st.showSettings || st.showMarketGame;
+            if (st.phase !== 'playing' || modalOpen) return;
+            document.body.style.cursor = '';
             openGallery(0);
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            if (useGameStore.getState().phase === 'playing') {
+              document.body.style.cursor = 'pointer';
+            }
+          }}
+          onPointerOut={() => {
+            document.body.style.cursor = '';
           }}
         >
           <mesh geometry={heartGeo} position={[0, 0, -0.12]}>

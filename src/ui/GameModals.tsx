@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Gift, X } from 'lucide-react';
 import { soundEngine } from '../audio/SoundEngine';
 import { useGameStore } from '../state/useGameStore';
@@ -22,6 +22,19 @@ export function GameModals() {
   const updateAudio = useGameStore((s) => s.updateAudio);
 
   const [wishPhotoError, setWishPhotoError] = useState(false);
+
+  useEffect(() => {
+    if (!showTownNote && !showSettings) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (showSettings) setShowSettings(false);
+        else if (showTownNote) setShowTownNote(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [setShowSettings, setShowTownNote, showSettings, showTownNote]);
 
   const santaLines = [
     storyConfig.santaLine1.trim(),
@@ -225,6 +238,7 @@ export function GameModals() {
                         lineHeight: 1.65,
                         color: '#eff4ff',
                         whiteSpace: 'pre-wrap',
+                        overflowWrap: 'anywhere',
                       }}
                     >
                       {storyConfig.personalLetter}
@@ -273,7 +287,7 @@ export function GameModals() {
             {storyConfig.townNote.trim() ? (
               <p
                 className="font-serif-lyric"
-                style={{ fontSize: '20px', lineHeight: 1.6, color: '#eef4ff', whiteSpace: 'pre-wrap' }}
+                style={{ fontSize: '20px', lineHeight: 1.6, color: '#eef4ff', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
               >
                 {storyConfig.townNote}
               </p>
